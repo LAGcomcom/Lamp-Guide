@@ -522,6 +522,7 @@ var specs = []Spec{
 		Quota: QuotaSpec{BaseURL: "https://phoenix-gw.alibaba.com", Path: "/api/entitlement/quota",
 			Method: "GET", Auth: AuthQuery},
 		Login: LoginSpec{Kind: LoginPKCE, AuthURL: "https://www.accio-ai.com/login",
+			ClientID:     "accio-work",
 			ExchangeURL:  "https://phoenix-gw.alibaba.com/api/oauth/token",
 			CallbackPath: "/auth/callback",
 			Note:         "PKCE + 本机回环；token 换发走 /api/oauth/token，刷新走 /api/auth/refresh_token。"},
