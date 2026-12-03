@@ -49,6 +49,8 @@ type LoginSession struct {
 	State string `json:"state,omitempty"`
 	// Verifier 是 PKCE 的 code_verifier（只在进程内，不发给前端）。
 	Verifier string `json:"-"`
+	// AccioTTID is the ttid used in the accio authorize URL; echoed back on token exchange.
+	AccioTTID string `json:"-"`
 	// DeviceID / Code 是设备码流程里换 token 需要的那两个值。
 	DeviceID string `json:"deviceId,omitempty"`
 	// PollToken 是 CLI 两段式流程里两段共用的 Bearer（本机铸的那 64 位 hex）。
@@ -607,6 +609,7 @@ func startPKCE(spec Spec) (LoginSession, error) {
 	state := uuidV4()
 	redirect := "http://127.0.0.1:" + strconv.Itoa(port) + spec.Login.CallbackPath
 	openURL := spec.Login.AuthURL
+	var accioTTID string
 	if openURL != "" {
 		// 授权页参数按各家的真实形态拼：Google 要 response_type=code + PKCE，
 		// 其余几家只要 client_id + redirect_uri + state。
@@ -676,7 +679,8 @@ func startPKCE(spec Spec) (LoginSession, error) {
 			q.Set("code_challenge", challenge)
 			q.Set("code_challenge_method", "S256")
 			q.Set("client_id", "accio-work")
-			q.Set("ttid", "ttid_"+shortHex(16))
+			accioTTID = "ttid_" + shortHex(16)
+			q.Set("ttid", accioTTID)
 			q.Set("language", "zh")
 			openURL = spec.Login.AuthURL + "?" + q.Encode()
 		} else if tpl := spec.Login.AuthQueryTemplate; tpl != "" {
@@ -710,6 +714,7 @@ func startPKCE(spec Spec) (LoginSession, error) {
 	s := LoginSession{
 		Channel: spec.ID, Kind: LoginPKCE,
 		State: state, Verifier: verifier, OpenURL: openURL,
+		AccioTTID: accioTTID,
 		LocalPort: port, IntervalMS: 1000,
 		ExpiresAtMS: time.Now().Add(loginTTL).UnixMilli(),
 		StartedAtMS: time.Now().UnixMilli(),
@@ -793,6 +798,17 @@ func PollPKCE(ctx context.Context, spec Spec, sess LoginSession) (string, Accoun
 		body["client_secret"] = geminiClientSecret
 	}
 	headers := map[string]string{"accept": "application/json"}
+	if spec.ID == "accio" {
+		// accio token endpoint (phoenix-gw) requires camelCase fields and clientId; snake_case -> required field is blank.
+		body = map[string]any{
+			"grantType":    "authorization_code",
+			"code":         code,
+			"redirectUri":  redirect,
+			"codeVerifier": sess.Verifier,
+			"clientId":     spec.Login.ClientID,
+			"ttid":         sess.AccioTTID,
+		}
+	}
 	code2, raw, err := HTTPPost(ctx, spec.Login.ExchangeURL, headers, body)
 	if err != nil {
 		return "", Account{}, err
@@ -806,10 +822,19 @@ func PollPKCE(ctx context.Context, spec Spec, sess LoginSession) (string, Accoun
 	}
 	tok := field(payload, "access_token")
 	if tok == "" {
+		tok = field(payload, "accessToken")
+	}
+	if tok == "" {
 		// Google 把 token 放在 data 外面；有些实现对成功的判定是 200 + 业务码。
 		body2 := flatten(payload)
 		if m, ok := body2.(map[string]any); ok {
 			tok = field(m, "access_token")
+			if tok == "" {
+				tok = field(m, "accessToken")
+			}
+			if tok == "" {
+				tok = field(m, "token")
+			}
 		}
 	}
 	if tok == "" {
