@@ -194,5 +194,5 @@ func (l *Lane) wbPost(ctx context.Context, body map[string]any, conversationID s
 	if last != nil {
 		return nil, last
 	}
-	return nil, &UpstreamError{Code: CodeQuota, Message: "WorkBuddy 账号都在冷却或已达到并发上限", RetryAfter: 30}
+	return nil, &UpstreamError{Code: CodeQuota, Message: "Every WorkBuddy account is cooling down or at its concurrency limit", RetryAfter: 30}
 }

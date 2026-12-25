@@ -28,7 +28,7 @@ window.__hostReceive = function (raw) {
   try {
     msg = JSON.parse(raw);
   } catch (err) {
-    console.error('[bridge] 宿主回包不是合法 JSON：', raw);
+    console.error('[bridge] the host reply isn\'t valid JSON: ', raw);
     return;
   }
   if (msg && msg.id != null && pending.has(msg.id)) {
@@ -52,7 +52,7 @@ function emit(type, payload) {
   const set = listeners.get(type);
   if (!set) return;
   for (const fn of set) {
-    try { fn(payload); } catch (err) { console.error('[bridge] 事件处理失败：', err); }
+    try { fn(payload); } catch (err) { console.error('[bridge] event handling failed: ', err); }
   }
 }
 
@@ -67,13 +67,13 @@ export function on(type, fn) {
 export function call(method, payload) {
   return new Promise((resolve, reject) => {
     if (!post({ id: ++seq, method, payload })) {
-      reject(new Error('宿主通道不可用'));
+      reject(new Error('The host channel is unavailable'));
       return;
     }
     const id = seq;
     const timer = setTimeout(() => {
       pending.delete(id);
-      reject(new Error('宿主响应超时'));
+      reject(new Error('The host timed out'));
     }, TIMEOUT);
     pending.set(id, { resolve, timer });
   });

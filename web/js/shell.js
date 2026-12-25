@@ -62,9 +62,9 @@ const drag = h('div', { class: 'titlebar-drag' });
 const tbLogo = h('span', { class: 'tb-logo' }, h('img', { src: './assets/lamp-guide.svg', alt: '', width: '20', height: '20' }));
 const tbTitle = h('span', { class: 'tb-title', text: 'Lamp Guide' });
 
-const btnMin = h('button', { class: 'tb-btn', type: 'button', 'aria-label': '最小化' }, icon('minimize'));
-const btnMax = h('button', { class: 'tb-btn', type: 'button', 'aria-label': '最大化' }, icon('maximize'));
-const btnClose = h('button', { class: 'tb-btn is-close', type: 'button', 'aria-label': '关闭' }, icon('close'));
+const btnMin = h('button', { class: 'tb-btn', type: 'button', 'aria-label': 'Minimize' }, icon('minimize'));
+const btnMax = h('button', { class: 'tb-btn', type: 'button', 'aria-label': 'Maximize' }, icon('maximize'));
+const btnClose = h('button', { class: 'tb-btn is-close', type: 'button', 'aria-label': 'Close' }, icon('close'));
 const btnTheme = h('button', { class: 'tb-btn tb-theme', type: 'button' });
 let themeTarget = document.documentElement.dataset.theme || 'light';
 let themeTransition = null;
@@ -82,7 +82,7 @@ function applyTheme(theme, animate = false) {
     if (revision !== themeRevision) return;
     root.dataset.theme = theme;
     const dark = theme === 'dark';
-    const label = dark ? '切换到日间模式' : '切换到夜间模式';
+    const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
     btnTheme.replaceChildren(icon(dark ? 'sun' : 'moon'));
     btnTheme.title = label;
     btnTheme.setAttribute('aria-label', label);
@@ -192,7 +192,7 @@ const pane = h('div', { class: 'pane' });
 /* 状态卡：网关是否在跑 + Base URL。数据来自网关自己的 /admin/api/state，
    不编造一个"看起来在跑"的绿灯。 */
 const statusDot = h('span', { class: 'dot' });
-const statusText = h('span', { text: '读取中…' });
+const statusText = h('span', { text: 'Reading…' });
 const statusSub = h('div', { class: 'row2', text: '' });
 const statusCard = h('div', { class: 'status-card' },
   h('div', { class: 'row1' }, statusDot, statusText),
@@ -223,9 +223,9 @@ function buildPane() {
   for (const key of NAV_KEYS) paneScroll.append(addNavItem(key, {}));
 
   // 收起/展开：贴在侧栏底部（对应 NavigationView 的 PaneFooter）
-  const collapseBtn = h('button', { class: 'collapse-btn', type: 'button', 'aria-label': '收起侧栏' },
+  const collapseBtn = h('button', { class: 'collapse-btn', type: 'button', 'aria-label': 'Collapse sidebar' },
     h('span', { class: 'nav-icon' }, icon('chevronLeft')),
-    h('span', { class: 'lbl', text: '收起侧栏' })
+    h('span', { class: 'lbl', text: 'Collapse sidebar' })
   );
   collapseBtn.addEventListener('click', () => toggleSide());
   pane.append(collapseBtn);
@@ -245,8 +245,8 @@ function toggleSide() {
   const btn = pane.querySelector('.collapse-btn');
   if (!btn) return;
   const lbl = btn.querySelector('.lbl');
-  if (lbl) lbl.textContent = sideCollapsed ? '展开侧栏' : '收起侧栏';
-  btn.setAttribute('aria-label', sideCollapsed ? '展开侧栏' : '收起侧栏');
+  if (lbl) lbl.textContent = sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  btn.setAttribute('aria-label', sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
   const ic = btn.querySelector('.nav-icon');
   if (ic) ic.replaceWith(h('span', { class: 'nav-icon' }, icon(sideCollapsed ? 'chevronRight' : 'chevronLeft')));
 }
@@ -256,10 +256,10 @@ function toggleSide() {
 function updateStatusCard(st, reason) {
   const up = !!(st && typeof st === 'object');
   statusDot.classList.toggle('off', !up);
-  statusText.textContent = up ? '网关运行中' : '网关未启动';
+  statusText.textContent = up ? 'Gateway running' : 'Gateway not started';
 
   if (!up) {
-    statusSub.textContent = reason || '未能与网关通信';
+    statusSub.textContent = reason || 'Couldn\'t reach the gateway';
     const foot = document.querySelector('#side-foot');
     if (foot) { foot.textContent = 'Lamp Guide'; foot.title = ''; }
     return;
@@ -268,8 +268,8 @@ function updateStatusCard(st, reason) {
   const base = String(st.baseURL || '');
   const models = Array.isArray(st.models) ? st.models : [];
   const avail = models.filter((m) => m && m.state === 'available').length;
-  statusSub.textContent = (base || '没有 Base URL')
-    + (models.length ? '  ·  ' + avail + '/' + models.length + ' 路可用' : '');
+  statusSub.textContent = (base || 'No base URL')
+    + (models.length ? '  ·  ' + avail + '/' + models.length + ' routes available' : '');
 
   const foot = document.querySelector('#side-foot');
   if (foot) {
@@ -288,7 +288,7 @@ async function refreshStatus() {
     return false;
   }
   if (!res || res.ok !== true) {
-    updateStatusCard(null, String((res && res.error) || '网关没有响应'));
+    updateStatusCard(null, String((res && res.error) || 'The gateway isn\'t responding'));
     return false;
   }
   updateStatusCard(res.data || {});
@@ -334,8 +334,8 @@ function loadPage(key, force = false) {
   try {
     page = meta.factory(ctx);
   } catch (err) {
-    console.error('[shell] 页面构建失败：', key, err);
-    content.append(h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('h1', { text: '页面加载失败' }))));
+    console.error('[shell] page build failed: ', key, err);
+    content.append(h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('h1', { text: 'Page failed to load' }))));
     return;
   }
   currentPage = page;
@@ -345,7 +345,7 @@ function loadPage(key, force = false) {
   if (typeof page.onMount === 'function') {
     Promise.resolve()
       .then(() => page.onMount())
-      .catch((err) => console.error('[shell] onMount 失败：', key, err));
+      .catch((err) => console.error('[shell] onMount failed: ', key, err));
   }
 
   content.scrollTop = 0;

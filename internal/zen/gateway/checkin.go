@@ -80,11 +80,11 @@ func (s *Server) claimAccount(ctx context.Context, target checkin.Target, day st
 				}
 			})
 			if !updated {
-				return checkin.Outcome{Status: "failed", Message: "账号在签到期间发生变化，请重新补签"}
+				return checkin.Outcome{Status: "failed", Message: "The account changed during the check-in; run it again"}
 			}
 		}
 		if s.Store.Save() != nil {
-			return checkin.Outcome{Status: "failed", Message: "登录凭据保存失败，未发送领取请求"}
+			return checkin.Outcome{Status: "failed", Message: "Saving the sign-in credential failed; no claim request was sent"}
 		}
 		result := chprov.ClaimDaily(ctx, target.Channel, fresh, day)
 		if result.Status == "claimed" || result.Status == "already" {
@@ -92,7 +92,7 @@ func (s *Server) claimAccount(ctx context.Context, target checkin.Target, day st
 		}
 		return result
 	}
-	return checkin.Outcome{Status: "login_required", Message: "账号已退出，请重新登录"}
+	return checkin.Outcome{Status: "login_required", Message: "The account signed out; sign in again"}
 }
 
 func (s *Server) adminCheckinState(w http.ResponseWriter, r *http.Request) {
@@ -104,7 +104,7 @@ func (s *Server) adminCheckinSettings(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	decoder.DisallowUnknownFields()
 	if decoder.Decode(&settings) != nil || decoder.Decode(new(any)) != io.EOF {
-		writeJSON(w, 400, map[string]any{"error": "签到设置格式错误"})
+		writeJSON(w, 400, map[string]any{"error": "The check-in settings are malformed"})
 		return
 	}
 	known := map[string]bool{}
@@ -113,7 +113,7 @@ func (s *Server) adminCheckinSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	for id := range settings.Disabled {
 		if !known[id] {
-			writeJSON(w, 400, map[string]any{"error": "签到设置包含未知渠道"})
+			writeJSON(w, 400, map[string]any{"error": "The check-in settings contain an unknown channel"})
 			return
 		}
 	}
@@ -127,7 +127,7 @@ func (s *Server) adminCheckinSettings(w http.ResponseWriter, r *http.Request) {
 func (s *Server) adminCheckinRun(w http.ResponseWriter, r *http.Request) {
 	ctx := s.checkinCtx
 	if ctx == nil {
-		writeJSON(w, 503, map[string]any{"error": "签到调度尚未启动"})
+		writeJSON(w, 503, map[string]any{"error": "The check-in scheduler isn't running yet"})
 		return
 	}
 	if err := s.checkins.Trigger(ctx); err != nil {

@@ -15,7 +15,7 @@ import (
 )
 
 var BusinessZone = time.FixedZone("Asia/Shanghai", 8*60*60)
-var ErrBusy = errors.New("签到正在执行，请等待本轮完成")
+var ErrBusy = errors.New("A check-in is running; wait for this round to finish")
 
 type Outcome struct {
 	Status  string `json:"status"`
@@ -93,12 +93,12 @@ func New(home string, list func() []Target, claim func(context.Context, Target, 
 		return m
 	}
 	if err != nil {
-		m.storageError = "无法读取签到记录，请检查数据目录权限"
+		m.storageError = "Can't read the check-in record; check permissions on the data directory"
 		return m
 	}
 	var state diskState
 	if json.Unmarshal(b, &state) != nil || state.Version != 1 || state.Records == nil || validateSettings(&state.Settings) != nil {
-		m.storageError = "签到记录损坏或版本不兼容；已停止领取，请先备份并修复 checkin.json"
+		m.storageError = "The check-in record is corrupt or a version mismatch; claiming stopped, so back up and repair checkin.json first"
 		return m
 	}
 	m.state = state
@@ -107,13 +107,13 @@ func New(home string, list func() []Target, claim func(context.Context, Target, 
 
 func validateSettings(s *Settings) error {
 	if len(s.Times) == 0 || len(s.Times) > 4 {
-		return errors.New("每天设置 1 至 4 个签到时间")
+		return errors.New("Set 1 to 4 check-in times a day")
 	}
 	seen := map[string]bool{}
 	for _, value := range s.Times {
 		t, err := time.Parse("15:04", value)
 		if err != nil || t.Format("15:04") != value || seen[value] {
-			return errors.New("时间请使用不重复的 HH:MM 格式")
+			return errors.New("Use distinct HH:MM times")
 		}
 		seen[value] = true
 	}
@@ -168,7 +168,7 @@ func (m *Manager) Update(settings Settings) error {
 	m.state.Settings = next
 	if err := m.saveLocked(); err != nil {
 		m.state.Settings = previous
-		return errors.New("签到设置保存失败，请检查数据目录权限")
+		return errors.New("Saving the check-in settings failed; check permissions on the data directory")
 	}
 	return nil
 }
@@ -288,13 +288,13 @@ func (m *Manager) run(ctx context.Context, manual bool) error {
 		}
 		// Persist a reservation BEFORE the write request. A crash cannot spin a
 		// claim loop on restart; upstream idempotency resolves an uncertain result.
-		record := Record{Outcome: Outcome{Status: "pending", Message: "正在领取；中断后将核实结果"}, Day: day, Slot: slot, Attempts: attempts, UpdatedAt: now.UnixMilli(), NextAttemptAt: now.Add(5 * time.Minute).UnixMilli()}
+		record := Record{Outcome: Outcome{Status: "pending", Message: "Claiming now; the result will be checked if it's interrupted"}, Day: day, Slot: slot, Attempts: attempts, UpdatedAt: now.UnixMilli(), NextAttemptAt: now.Add(5 * time.Minute).UnixMilli()}
 		m.state.Records[target.Key] = record
 		if err := m.saveLocked(); err != nil {
 			m.state.Records[target.Key] = old
-			m.storageError = "签到记录保存失败，已停止领取，请检查数据目录权限"
+			m.storageError = "Saving the check-in record failed; claiming stopped, so check permissions on the data directory"
 			m.mu.Unlock()
-			return errors.New("签到记录保存失败，未发送领取请求")
+			return errors.New("Saving the check-in record failed; no claim request was sent")
 		}
 		m.mu.Unlock()
 		callCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
@@ -303,7 +303,7 @@ func (m *Manager) run(ctx context.Context, manual bool) error {
 		if outcome.Status == "claimed" || outcome.Status == "already" {
 			if outcome.CoveredDay != day {
 				outcome.CoveredDay = ""
-				outcome.Message += "；尚未确认覆盖今日"
+				outcome.Message += "; today isn't confirmed as covered yet"
 			}
 		} else {
 			outcome.CoveredDay = ""
@@ -326,11 +326,11 @@ func (m *Manager) run(ctx context.Context, manual bool) error {
 		}
 		err := m.saveLocked()
 		if err != nil {
-			m.storageError = "领取结果保存失败；已停止后续签到，请检查数据目录权限"
+			m.storageError = "Saving the claim result failed; further check-ins stopped, so check permissions on the data directory"
 		}
 		m.mu.Unlock()
 		if err != nil {
-			return errors.New("领取结果保存失败，已停止后续签到")
+			return errors.New("Saving the claim result failed; further check-ins stopped")
 		}
 	}
 	return nil

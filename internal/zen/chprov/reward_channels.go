@@ -24,8 +24,8 @@ func newRewardSpec(id string) Spec {
 	case "astudio":
 		s.Quota.BaseURL, s.Quota.Path = "https://agent.xfyun.cn/xingchen-studio", "/points/balance"
 		s.ExtraKeys = []string{"sso_session_id", "account_id", "token"}
-		s.Login.PasteLabel = "模型 Bearer Token"
-		s.Login.PasteHint = "从本机插件导入，或填写自己的模型 Bearer Token 与 sso_session_id。额度、签到使用会话 Cookie，推理使用模型 Token；两者不能互换。"
+		s.Login.PasteLabel = "Model bearer token"
+		s.Login.PasteHint = "Import from a local plugin, or enter your own model bearer token and sso_session_id. Quota and check-in use the session cookie, inference uses the model token; the two aren't interchangeable."
 	case "autoclaw", "autoclawintl":
 		s.Tier = TierNever // Wallet totals do not establish remaining ledger batch expiry.
 		s.Quota.BaseURL, s.Quota.Path = "https://autoglm-acceleration-api.zhipuai.cn", "/agent-assetmgr/api/v2/wallets?biz_app_id=autoclaw"
@@ -34,15 +34,15 @@ func newRewardSpec(id string) Spec {
 		}
 		s.ExtraKeys = []string{"device_id", "refresh_token"}
 		s.Login.PasteLabel = "Access Token"
-		s.Login.PasteHint = "从本机插件导入，或填写本站自己的 Access Token。国内与国际账号独立保存；device_id 可留空，程序会按账号生成稳定标识。"
+		s.Login.PasteHint = "Import from a local plugin, or enter this site's own access token. CN and international accounts are stored separately; device_id can be blank, the app derives a stable id per account."
 	case "magicrew", "magicrewintl":
 		s.Quota.BaseURL, s.Quota.Path = "https://i-magic-service.letsmagic.cn", "/api/v1/quota/points/total"
 		if id == "magicrewintl" {
 			s.Quota.BaseURL = "https://magic-service.magicrew.ai"
 		}
 		s.ExtraKeys = []string{"organization_code"}
-		s.Login.PasteLabel = "网页登录 JWT"
-		s.Login.PasteHint = "从本机插件导入，或填写自己的网页登录 JWT 和组织码。国际站必须先在网页选中组织；推理密钥由此会话独立签发。"
+		s.Login.PasteLabel = "Web sign-in JWT"
+		s.Login.PasteHint = "Import from a local plugin, or enter your web sign-in JWT and org code. On the international site pick the organization on the page first; the inference key is issued separately from that session."
 	}
 	s.Quota.Headers = func(a Account) map[string]string { return rewardHeaders(id, a) }
 	s.Note = s.Login.PasteHint
@@ -108,9 +108,9 @@ func rewardEnvelope(id string, p map[string]any, status int) *checkin.Outcome {
 		want = "1000"
 	}
 	if status < 200 || status >= 300 || code != want || p["flag"] == false {
-		out := checkinFailure("上游业务结果未确认成功，请稍后重试")
+		out := checkinFailure("The upstream didn't confirm the business result; try again later")
 		if code == "2182" {
-			out.Message = "国际站组织未选中，请在网页选中组织后重新导入账号"
+			out.Message = "No organization is selected on the international site; pick it on the page and import the account again"
 		}
 		return &out
 	}
@@ -120,7 +120,7 @@ func rewardEnvelope(id string, p map[string]any, status int) *checkin.Outcome {
 func newRewardQuota(s Spec, a Account, payload any) Quota {
 	p, ok := payload.(map[string]any)
 	if !ok {
-		return Fail("额度响应不是对象")
+		return Fail("The quota response isn't an object")
 	}
 	if failure := rewardEnvelope(s.ID, p, 200); failure != nil {
 		return Fail(failure.Message)
@@ -135,14 +135,14 @@ func newRewardQuota(s Spec, a Account, payload any) Quota {
 	}
 	remaining, ok := numeric(d[key])
 	if !ok || math.IsNaN(remaining) || math.IsInf(remaining, 0) {
-		return Fail("额度响应缺少可解析的 " + key)
+		return Fail("The quota response is missing a parseable " + key)
 	}
-	q := Quota{Remaining: strconv.FormatFloat(remaining, 'f', -1, 64) + " 积分"}
+	q := Quota{Remaining: strconv.FormatFloat(remaining, 'f', -1, 64) + " credits"}
 	if remaining <= 0 {
-		q.Detail = "上游确认余额已用完"
+		q.Detail = "The upstream confirms the balance is used up"
 		return q
 	}
-	q.Never, q.Detail = true, "余额可用，上游未提供可核实的余额到期时刻"
+	q.Never, q.Detail = true, "The balance works, but the upstream gives no verifiable expiry"
 	if strings.HasPrefix(s.ID, "magicrew") {
 		rows, _ := d["expiring_quota_details"].([]any)
 		for _, row := range rows {
@@ -153,7 +153,7 @@ func newRewardQuota(s Spec, a Account, payload any) Quota {
 			}
 			t, err := time.ParseInLocation("2006-01-02 15:04:05", strings.ReplaceAll(field(r, "expires_at"), "T", " "), checkin.BusinessZone)
 			if err == nil && t.After(time.Now()) && (!q.Known || t.UnixMilli() < q.ExpiryMS) {
-				q.Known, q.Never, q.ExpiryMS, q.Detail = true, false, t.UnixMilli(), "限时积分按北京时间到期"
+				q.Known, q.Never, q.ExpiryMS, q.Detail = true, false, t.UnixMilli(), "Limited-time credits expire on Beijing time"
 			}
 		}
 	}
@@ -163,7 +163,7 @@ func newRewardQuota(s Spec, a Account, payload any) Quota {
 			n, valid := numeric(d[pool+"Balance"])
 			t, err := time.Parse(time.RFC3339, field(d, pool+"NextExpireTime"))
 			if valid && n > 0 && err == nil && t.After(time.Now()) && (!q.Known || t.UnixMilli() < q.ExpiryMS) {
-				q.Known, q.Never, q.ExpiryMS, q.Detail = true, false, t.UnixMilli(), "主积分池的最早到期；星火独立池不计入主池"
+				q.Known, q.Never, q.ExpiryMS, q.Detail = true, false, t.UnixMilli(), "Earliest expiry in the main credit pool; the Spark pool isn't counted"
 			}
 		}
 	}
@@ -175,7 +175,7 @@ func claimNewReward(ctx context.Context, id string, a Account, day string) check
 	s.Method, s.Body = "POST", ""
 	if strings.HasPrefix(id, "magicrew") {
 		if id == "magicrewintl" && a.Field("organization_code") == "" {
-			return checkin.Outcome{Status: "manual", Message: "请先在国际站网页选中组织，并重新导入组织码"}
+			return checkin.Outcome{Status: "manual", Message: "Pick the organization on the international site first, then import the org code again"}
 		}
 		s.Path = "/api/v1/login-gift" // Empty-string body is part of the contract.
 	} else {
@@ -197,7 +197,7 @@ func claimNewReward(ctx context.Context, id string, a Account, day string) check
 	}
 	granted, ok := d[flag].(bool)
 	if !ok {
-		return checkinFailure("签到响应缺少 " + flag + "，未将今日标记为已领")
+		return checkinFailure("The check-in response is missing " + flag + ", so today isn't marked as claimed")
 	}
 	if !granted {
 		return checkinDone("already", day)
@@ -206,7 +206,7 @@ func claimNewReward(ctx context.Context, id string, a Account, day string) check
 	if strings.HasPrefix(id, "magicrew") {
 		out.Amount = claimAmount(d, amountKey)
 	} else {
-		out.Message = "签到成功；上游未返回领取数量，请刷新余额查看"
+		out.Message = "Check-in succeeded; the upstream returned no claim count, so refresh the balance to see it"
 	}
 	return out
 }
@@ -226,7 +226,7 @@ func claimAstudio(ctx context.Context, a Account, day string) checkin.Outcome {
 	}
 	rows, ok := p["data"].([]any)
 	if !ok {
-		return checkinFailure("每日弹窗响应缺少清单，未将今日标记为已领")
+		return checkinFailure("The daily popup response has no list, so today isn't marked as claimed")
 	}
 	out, seen := checkinDone("already", day), map[string]bool{}
 	var sum float64
@@ -239,7 +239,7 @@ func claimAstudio(ctx context.Context, a Account, day string) checkin.Outcome {
 		} // One-off onboarding is separate.
 		id, valid := numeric(r["popupId"])
 		if !valid || id < 0 || id != float64(int64(id)) {
-			return checkinFailure("每日奖励缺少有效 popupId")
+			return checkinFailure("The daily reward has no valid popupId")
 		}
 		identity := field(r, "popupId") + "/" + field(r, "instanceKey")
 		if seen[identity] {

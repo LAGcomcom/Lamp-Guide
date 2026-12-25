@@ -866,7 +866,7 @@ func (c *Client) listModelsWithAutoBaseURLFallback(ctx context.Context, firstErr
 		}
 	}
 	if lastErr != nil {
-		return nil, fmt.Errorf("%w。自动探测已尝试 %d 个候选域名，均不可用；最后错误：%v", firstErr, tried, lastErr)
+		return nil, fmt.Errorf("%w. Automatic detection tried %d candidate domains, none usable; last error: %v", firstErr, tried, lastErr)
 	}
 	return nil, firstErr
 }
@@ -874,7 +874,7 @@ func (c *Client) listModelsWithAutoBaseURLFallback(ctx context.Context, firstErr
 func (c *Client) modelListStatusError(statusCode int, body string) error {
 	message := fmt.Sprintf("remote model list status %d from %s: %s", statusCode, c.cfg.BaseURL, truncate(body, 500))
 	if statusCode == http.StatusNotFound || strings.Contains(body, "NoSuchKey") {
-		message += "。这通常表示远端 API 域名自动探测命中了错误地址，请到设置页手动填写 Lingma 官方或企业专属远端 API 域名；官方默认域名为 https://lingma.alibabacloud.com。"
+		message += ". This usually means automatic detection of the remote API domain hit the wrong address; enter the official or enterprise Lingma remote API domain on the Settings page. The official default is https://lingma.alibabacloud.com."
 	}
 	return fmt.Errorf("%s", message)
 }

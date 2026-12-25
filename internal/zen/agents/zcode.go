@@ -17,19 +17,19 @@ type zcode struct{}
 func newZCode() *zcode { return &zcode{} }
 
 func (z *zcode) Meta() (string, string, string) {
-	return "zcode", "ZCode", "~/.zcode/v2/provider_config.json 注入 openai-chat-completions 渠道"
+	return "zcode", "ZCode", "~/.zcode/v2/provider_config.json: injects an openai-chat-completions channel"
 }
 
 func (z *zcode) configPath() string { return homePath(".zcode", "v2", "provider_config.json") }
 
 func (z *zcode) Detect() (bool, string, string) {
 	if _, err := os.Stat(z.configPath()); err == nil {
-		return true, "", "检测到 ZCode 配置"
+		return true, "", "ZCode config detected"
 	}
 	if _, err := os.Stat(homePath(".zcode")); err == nil {
-		return true, "", "检测到 ~/.zcode，但尚无 provider_config.json（首次使用后生成）"
+		return true, "", "Detected ~/.zcode, but there's no provider_config.json yet (it's created after first use)"
 	}
-	return false, "", "未检测到 ZCode"
+	return false, "", "ZCode not detected"
 }
 
 const providerName = "Zen Gate"
@@ -93,7 +93,7 @@ func (z *zcode) read() (map[string]any, error) {
 	}
 	doc := map[string]any{}
 	if err := json.Unmarshal(data, &doc); err != nil {
-		return nil, fmt.Errorf("provider_config.json 无法解析（%w）；为避免破坏未知格式，zen-gate 拒绝写入", err)
+		return nil, fmt.Errorf("provider_config.json can't be parsed (%w); to avoid breaking an unknown format zen-gate refuses to write", err)
 	}
 	return doc, nil
 }
@@ -297,7 +297,7 @@ func arrayField(m map[string]any, key string) ([]any, error) {
 	}
 	arr, ok := v.([]any)
 	if !ok {
-		return nil, fmt.Errorf("%s 不是数组，为避免破坏已有内容，zen-gate 不会改写它", key)
+		return nil, fmt.Errorf("%s isn't an array; to avoid breaking existing content zen-gate won't rewrite it", key)
 	}
 	return arr, nil
 }

@@ -86,7 +86,7 @@ func (s *Server) chanAccount(id string) chprov.Account {
 func (s *Server) chanReadQuota(id string) chprov.Quota {
 	qs := s.chanQuotas(id)
 	if len(qs) == 0 {
-		return chprov.Fail("未登录（没有可用凭据）")
+		return chprov.Fail("Not signed in (no usable credentials)")
 	}
 	return foldQuotas(qs)
 }
@@ -262,11 +262,11 @@ func foldQuotas(qs map[string]chprov.Quota) chprov.Quota {
 	switch {
 	case known:
 		if len(qs) > 1 {
-			best.Detail = strconv.Itoa(len(qs)) + " 个账号里最早的到期时刻"
+			best.Detail = strconv.Itoa(len(qs)) + " the earliest expiry among accounts"
 		}
 		return best
 	case never:
-		return chprov.Quota{Never: true, Detail: strconv.Itoa(len(qs)) + " 个账号里没有到期时刻，按永久参与"}
+		return chprov.Quota{Never: true, Detail: strconv.Itoa(len(qs)) + " accounts have no expiry, so they join on permanent quota"}
 	case failed:
 		sortStrings(details)
 		return chprov.Fail(strings.Join(details, "；"))
@@ -346,7 +346,7 @@ func (s *Server) adminChannelImport(w http.ResponseWriter, r *http.Request) {
 			// 但同一家的**另一个账号**要照收：多账号是这条导入路径存在的理由之一。
 			cur := c.ChannelAccounts[id]
 			if s.chanSingle(id) && len(cur.Usable()) > 0 {
-				res.Skipped[id] = "本机已有凭据，保留现有的（不覆盖）"
+				res.Skipped[id] = "This machine already has credentials; keeping them (no overwrite)"
 				continue
 			}
 			for _, acct := range list {
@@ -354,7 +354,7 @@ func (s *Server) adminChannelImport(w http.ResponseWriter, r *http.Request) {
 					added++
 					continue
 				}
-				res.Skipped[id+"/"+acct.Key()] = "本机已有同一账号的凭据，保留现有的（不覆盖）"
+				res.Skipped[id+"/"+acct.Key()] = "This machine already has a credential for the same account; keeping it (no overwrite)"
 			}
 			c.ChannelAccounts[id] = cur
 		}
@@ -381,7 +381,7 @@ func (s *Server) adminChannelImport(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if s.logger != nil {
-		s.logger.Infof("渠道凭据已从本机插件导入：%d 家 / %d 个账号", len(accts), added)
+		s.logger.Infof("Channel credentials imported from a local plugin: %d channels / %d accounts", len(accts), added)
 	}
 	/* 家数和**账号数**要分开报：同一家的第二个号也导进来了，只说「导入 3 家」
 	   会让用户以为那 5 个号里只进来了 3 个。 */
@@ -430,7 +430,7 @@ func (s *Server) adminChannelState(w http.ResponseWriter, r *http.Request) {
 		// 逐账号读一次额度：面板要能说「3 个账号里最早的那个 5 天后作废」，
 		// 而不是只报第一条的读数（那条可能恰好是刚充值过的那个号）。
 		quotas := quotaRows[i]
-		q := chprov.Quota{Failed: true, Detail: "未登录（没有可用凭据）"}
+		q := chprov.Quota{Failed: true, Detail: "Not signed in (no usable credentials)"}
 		if len(quotas) > 0 {
 			q = foldQuotas(quotas)
 		}
@@ -635,7 +635,7 @@ func (s *Server) adminChannelLogin(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimSpace(in.ID)
 	spec, ok := chprov.SpecOf(id)
 	if !ok {
-		writeJSON(w, 404, map[string]any{"ok": false, "error": "渠道不存在: " + id})
+		writeJSON(w, 404, map[string]any{"ok": false, "error": "Channel not found: " + id})
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -646,7 +646,7 @@ func (s *Server) adminChannelLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.logger != nil {
-		s.logger.Infof("渠道 %s 开始登录（形态 %s）", id, sess.Kind)
+		s.logger.Infof("Channel %s: sign-in started (form %s)", id, sess.Kind)
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "session": sess, "kind": spec.Login.Kind})
 }
@@ -655,7 +655,7 @@ func (s *Server) adminChannelLogin(w http.ResponseWriter, r *http.Request) {
 func (s *Server) adminChannelPoll(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimSpace(r.URL.Query().Get("id"))
 	if id == "" {
-		writeJSON(w, 400, map[string]any{"ok": false, "error": "缺少 id"})
+		writeJSON(w, 400, map[string]any{"ok": false, "error": "Missing id"})
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -673,7 +673,7 @@ func (s *Server) adminChannelPoll(w http.ResponseWriter, r *http.Request) {
 	added := s.saveChannelAccount(id, acct, s.chanSingle(id))
 	chprov.Forget(id)
 	if s.logger != nil {
-		s.logger.Infof("渠道 %s 已登录（来源 %s，第 %d 个账号）", id, acct.Source, len(s.chanAccounts(id)))
+		s.logger.Infof("Channel %s signed in (source %s, account %d)", id, acct.Source, len(s.chanAccounts(id)))
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "state": "ok", "added": added, "account": chanAccountJSON(acct), "quota": func() map[string]any {
 		q := s.chanReadQuota(id)
@@ -715,7 +715,7 @@ func (s *Server) saveChannelAccount(id string, acct chprov.Account, replaceAll b
 		c.ChannelAccounts[id] = list
 	})
 	if err := s.Store.Save(); err != nil && s.logger != nil {
-		s.logger.Errorf("渠道 %s 的凭据落盘失败: %v", id, err)
+		s.logger.Errorf("Channel %s: writing the credential to disk failed: %v", id, err)
 	}
 	// 换了凭据，上一分钟的读数就不再是这一条的读数：贴错 Key 后若还显示
 	// 「还剩 20 天」，用户会以为已经接入成功。
@@ -755,13 +755,13 @@ func (s *Server) syncQoderLane(acct chprov.Account) {
 	// 仍然是真实的（凭据确实在表里，只是这一份转发层用不了）。
 	if acct.Field("cosy_key") == "" || acct.Field("encrypt_user_info") == "" {
 		if s.logger != nil {
-			s.logger.Errorf("渠道 %s 的凭据缺少 cosy_key/encrypt_user_info，未推进转发层", acct.Label())
+			s.logger.Errorf("Channel %s's credential is missing cosy_key/encrypt_user_info, so the relay layer wasn't advanced", acct.Label())
 		}
 		return
 	}
 	if err := chprov.WriteQoderSidecarCredential(acct); err != nil {
 		if s.logger != nil {
-			s.logger.Errorf("渠道 %s 的凭据未能写入内置 Qoder 转发层: %v", acct.Label(), err)
+			s.logger.Errorf("Channel %s's credential couldn't be written to the built-in Qoder relay layer: %v", acct.Label(), err)
 		}
 		return
 	}
@@ -814,12 +814,12 @@ func (s *Server) adminChannelToken(w http.ResponseWriter, r *http.Request) {
 	}
 	id := strings.TrimSpace(in.ID)
 	if _, ok := chprov.SpecOf(id); !ok {
-		writeJSON(w, 404, map[string]any{"ok": false, "error": "渠道不存在: " + id})
+		writeJSON(w, 404, map[string]any{"ok": false, "error": "Channel not found: " + id})
 		return
 	}
 	token := strings.TrimSpace(in.Token)
 	if token == "" && len(in.Extra) == 0 {
-		writeJSON(w, 400, map[string]any{"ok": false, "error": "token 与附加字段都是空的"})
+		writeJSON(w, 400, map[string]any{"ok": false, "error": "Both the token and the extra fields are empty"})
 		return
 	}
 	acct := chprov.Account{
@@ -854,7 +854,7 @@ func (s *Server) adminChannelToken(w http.ResponseWriter, r *http.Request) {
 	}
 	q := chprov.ReadQuota(ctx, id, acct)
 	if s.logger != nil {
-		s.logger.Infof("渠道 %s 凭据已保存（%s），额度读数: %s", id, acct.Label(), chprov.ChannelQuotaDetail(chprov.MustSpec(id), q))
+		s.logger.Infof("Channel %s credential saved (%s), quota reading: %s", id, acct.Label(), chprov.ChannelQuotaDetail(chprov.MustSpec(id), q))
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "added": added,
 		"accountCount": len(s.chanAccounts(id).Usable()), "account": chanAccountJSON(acct),
@@ -953,7 +953,7 @@ func (s *Server) adminChannelLogout(w http.ResponseWriter, r *http.Request) {
 		} else {
 			s.ensureQoderProvider(qoderStatus{})
 			if err := chprov.ClearQoderSidecarCredential(); err != nil && s.logger != nil {
-				s.logger.Errorf("清掉内置 Qoder 转发层凭据失败: %v", err)
+				s.logger.Errorf("Clearing the built-in Qoder relay credentials failed: %v", err)
 			}
 		}
 		go func() {
@@ -982,9 +982,9 @@ func (s *Server) adminChannelLogout(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.logger != nil {
 		if all {
-			s.logger.Infof("渠道 %s 已整家退出（清掉 %d 条凭据）", id, removed)
+			s.logger.Infof("Channel %s signed out completely (%d credentials cleared)", id, removed)
 		} else {
-			s.logger.Infof("渠道 %s 退出一个账号（%s），剩 %d 条", id, key, len(s.chanAccounts(id).Usable()))
+			s.logger.Infof("Channel %s signed one account out (%s); %d credentials left", id, key, len(s.chanAccounts(id).Usable()))
 		}
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "removed": removed,

@@ -104,20 +104,20 @@ var displayNames = map[string]string{
 // the reference point) shown on the model page. Sources: Artificial Analysis
 // 智能指数, Code Arena, SemiAnalysis, r/opencode, opencode.ai 用量榜.
 var blurbs = map[string]string{
-	"mimo-v2.6-flash-free":            "小米开源王牌：开源权重智能指数第一、Code Arena 前十，整体逼近 GPT-5 级主力，1M 上下文。综合推荐 ★★★★★（默认主力）",
-	"mimo-v2.5-free":                  "小米上一代旗舰，1M 上下文、agent 稳；能力在 GPT-4.5~5 之间，已被 V2.6 全面接替。推荐 ★★★（备用）",
-	"muse-spark-1.3-contributor-free": "Meta 编程特化模型，官方对标 GPT-5.6 Sol，编码上限高；但 CN 出口实测被地区门拦。推荐 ★★★★（有海外出口再开）",
-	"muse-spark-1.2-contributor-free": "Muse Spark 上一代编程模型，同为 GPT-5 级定位；CN 出口地区受限。推荐 ★★★",
-	"nemotron-3-ultra-free":           "NVIDIA 开源旗舰，口碑平平（SemiAnalysis 认为逊于中国开源第一梯队），约 GPT-4.5 水平；国内直连最稳。推荐 ★★★（稳定备选）",
-	"nemotron-3.5-lightning-free":     "Nemotron 3.5 轻快版，适合快问快答与短任务，约 GPT-4.5 级。推荐 ★★★",
-	"ling-3.0-flash-fin-free":         "蚂蚁 Ling 3.0 Flash：256K 上下文、开源权重，轻快可靠，能力约 GPT-4.5~5 之间。推荐 ★★★★",
-	"ling-3.1-flash-free":             "蚂蚁 Ling 3.1 迭代版，同系轻快路线，日常任务顺滑。推荐 ★★★★",
-	"space-bunny-free":                "匿名 1M 上下文模型，OpenCode 用量榜第一（周 63T tokens）、社区口碑好，来头未公开。推荐 ★★★★☆",
-	"union-alpha":                     "r/opencode 社区常推的免费模型，综合约 GPT-4.5+ 水平。推荐 ★★★★",
-	"deepseek-v4-flash-free":          "DeepSeek V4 Flash：速度优先，首字快 40-60%、输出 ~214 tok/s，1M 上下文，官方称体验全面超越自家 Pro，综合对位 GPT-5 级。推荐 ★★★★★（速度之王）",
-	"longcat-2.5-preview-free":        "美团 LongCat 2.5 预览：万亿级动态稀疏 MoE、百万上下文，国产算力全流程训练。推荐 ★★★★",
-	"fledge-alpha-free":               "新上架的神秘面孔，社区评价还少；先按 GPT-4.5 级试水。推荐 ★★★（尝鲜）",
-	"jev-1.13-free":                   "TypeSafe AI 的 System One 判定模型：只答 choice/score/noul 三类结构化决策，不做内容生成，给 Agent 当意图/情绪判定层。推荐 ★★（别拿来聊天）",
+	"mimo-v2.6-flash-free":            "Xiaomi's open-source flagship: first on the open-weight intelligence index, top ten on Code Arena, close to a GPT-5 class workhorse overall, 1M context. Overall pick ★★★★★ (default workhorse)",
+	"mimo-v2.5-free":                  "Xiaomi's previous flagship, 1M context and steady on agent work; between GPT-4.5 and 5, now fully replaced by V2.6. Pick ★★★ (backup)",
+	"muse-spark-1.3-contributor-free": "Meta's coding-specialised model, officially positioned against GPT-5.6 Sol with a high coding ceiling, but the CN egress is blocked by the region gate in testing. Pick ★★★★ (turn on with an overseas egress)",
+	"muse-spark-1.2-contributor-free": "Muse Spark's previous coding model, also GPT-5 class; the CN egress is region-restricted. Pick ★★★",
+	"nemotron-3-ultra-free":           "NVIDIA's open-source flagship, middling reputation (SemiAnalysis rates it below the top Chinese open-source tier), around GPT-4.5 level; the steadiest direct connection from China. Pick ★★★ (steady backup)",
+	"nemotron-3.5-lightning-free":     "Nemotron 3.5 light edition, good for quick questions and short tasks, around GPT-4.5 level. Pick ★★★",
+	"ling-3.0-flash-fin-free":         "Ant Ling 3.0 Flash: 256K context, open weights, light and reliable, roughly between GPT-4.5 and 5. Pick ★★★★",
+	"ling-3.1-flash-free":             "Ant Ling 3.1 refresh on the same light, quick line; everyday tasks run smoothly. Pick ★★★★",
+	"space-bunny-free":                "An anonymous 1M-context model, first on OpenCode's usage chart (63T tokens a week) with a good community reputation; its origin is undisclosed. Pick ★★★★☆",
+	"union-alpha":                     "A free model the r/opencode community keeps recommending, roughly GPT-4.5+ overall. Pick ★★★★",
+	"deepseek-v4-flash-free":          "DeepSeek V4 Flash: built for speed, first token 40-60% faster and ~214 tok/s output, 1M context; the vendor claims it beats their own Pro across the board, GPT-5 class overall. Pick ★★★★★ (speed king)",
+	"longcat-2.5-preview-free":        "Meituan LongCat 2.5 preview: trillion-scale dynamic sparse MoE, million-token context, trained end to end on domestic compute. Pick ★★★★",
+	"fledge-alpha-free":               "A newly listed unknown face with few community reviews; treat it as GPT-4.5 class for now. Pick ★★★ (worth a try)",
+	"jev-1.13-free":                   "TypeSafe AI's System One decision model: answers only three kinds of structured decisions (choice/score/noul) and generates no content, serving as an intent/emotion layer for agents. Pick ★★ (don't use it for chat)",
 }
 
 // DisplayModelName turns a bare upstream id into something a picker can show.

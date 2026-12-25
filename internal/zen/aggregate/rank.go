@@ -15,17 +15,17 @@ import (
 // ErrAborted 是「这次调用不该继续」的哨兵错误，调用方用 errors.Is 判它，而不是
 // 看文案。参考实现的硬要求：中止**不得**被吞成「不可用」—— 用户取消请求后看到
 // 「请先登录」是误导（真实缺陷，PR !69 审计实测）。
-var ErrAborted = errors.New("aggregate: 选型已中止")
+var ErrAborted = errors.New("aggregate: selection aborted")
 
 // ErrNoCandidates：一条候选都没有（真的没有任何可用渠道）。
-var ErrNoCandidates = errors.New("aggregate: 没有任何可用候选")
+var ErrNoCandidates = errors.New("aggregate: no usable candidates at all")
 
 // ErrAllPermanent：候选都在，但积分都是永久/长期那一类，没有临期额度可烧。
 //
 // ⚠️ 它与 ErrNoCandidates 是**两个不同结论**，故各占一个错误值。参考实现把前者
 // 误报成后者（「没有任何已登录且可用的 provider 账号，请先登录」），而账号全都
 // 正常 —— 见 aggregate.go 模块头那条真实缺陷。
-var ErrAllPermanent = errors.New("aggregate: 候选都在，但都没有临期额度（全是永久/长期积分）")
+var ErrAllPermanent = errors.New("aggregate: candidates are there, but none has expiring quota (all permanent or long-lived credits)")
 
 // --- 倍率解析 -----------------------------------------------------------------
 
@@ -65,7 +65,7 @@ var priceRe = regexp.MustCompile(`(?:·|×)\s*[×x]?\s*(\d+(?:\.\d+)?)(?:\s*[→
 // buddy 在远端 config 拼进名字），逐家接字段是个大工程，而目录名是所有渠道统一
 // 展示的地方 —— 先用这一层。
 func PriceFactor(name string) float64 {
-	if strings.Contains(name, "免费") {
+	if strings.Contains(name, "Free") {
 		// 免费档没有倍率概念：按 0 记，排序时落在最便宜那一档。
 		return 0
 	}

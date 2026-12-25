@@ -86,7 +86,7 @@ func startQoder(ctx context.Context, spec Spec) (LoginSession, error) {
 		IntervalMS:  2000,
 		ExpiresAtMS: time.Now().Add(loginTTL).UnixMilli(),
 		StartedAtMS: time.Now().UnixMilli(),
-		Detail:      "在浏览器里完成登录后回到这里：本机每 2 秒问一次授权结果。",
+		Detail:      "Come back here after signing in in the browser: this machine polls for the result every 2 seconds.",
 	}
 	return remember(s), nil
 }
@@ -109,15 +109,15 @@ func pollQoder(ctx context.Context, spec Spec, sess LoginSession) (string, Accou
 		return "pending", Account{}, nil
 	}
 	if code == 401 || code == 403 {
-		return "", Account{}, errors.New("授权流程已作废或被拒绝，请重新发起登录")
+		return "", Account{}, errors.New("The authorization flow expired or was refused; start the sign-in again")
 	}
 	if code < 200 || code >= 300 {
-		return "", Account{}, errors.New("设备授权轮询失败：" + statusText(code, raw))
+		return "", Account{}, errors.New("Device authorization polling failed: " + statusText(code, raw))
 	}
 
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return "", Account{}, errors.New("换 token 响应无法解析：" + short(raw))
+		return "", Account{}, errors.New("The token exchange response can't be parsed: " + short(raw))
 	}
 	// 字段名是**上游契约**，不是口味：客户端读的是 u.token + u.refresh_token
 	// （并以此判「换到了没有」），device_token / access_token 只是兼容别名。
@@ -127,7 +127,7 @@ func pollQoder(ctx context.Context, spec Spec, sess LoginSession) (string, Accou
 	// 三条候选按上游优先序读，最后一个才是我们自己的历史写法。
 	token := firstNonEmpty(field(payload, "token"), field(payload, "device_token"), field(payload, "access_token"))
 	if token == "" {
-		return "", Account{}, errors.New("换 token 响应里没有 token（拿到的是：" + keysHint(payload) + "）")
+		return "", Account{}, errors.New("The token exchange response has no token (it returned: " + keysHint(payload) + "）")
 	}
 
 	acct := Account{
@@ -186,7 +186,7 @@ func WriteQoderSidecarCredential(acct Account) error { return writeQoderSidecarC
 func writeQoderSidecarCredential(acct Account) error {
 	path := strings.TrimSpace(QoderSidecarAuthFile)
 	if path == "" {
-		return errors.New("未配置内置 Qoder 网关的凭据路径")
+		return errors.New("The built-in Qoder gateway's credential path isn't configured")
 	}
 	doc := map[string]any{
 		"source": acct.Source,
@@ -225,7 +225,7 @@ func writeQoderSidecarCredential(acct Account) error {
 func ClearQoderSidecarCredential() error {
 	path := strings.TrimSpace(QoderSidecarAuthFile)
 	if path == "" {
-		return errors.New("未配置内置 Qoder 网关的凭据路径")
+		return errors.New("The built-in Qoder gateway's credential path isn't configured")
 	}
 	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
@@ -280,11 +280,11 @@ func qoderUserInfo(ctx context.Context, token string) (id, name, email string, e
 		return "", "", "", err
 	}
 	if code < 200 || code >= 300 {
-		return "", "", "", errors.New("读取账号信息失败：" + statusText(code, raw))
+		return "", "", "", errors.New("Reading the account info failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return "", "", "", errors.New("账号信息无法解析：" + short(raw))
+		return "", "", "", errors.New("The account info can't be parsed: " + short(raw))
 	}
 	id = field(payload, "id")
 	if id == "" {
@@ -294,7 +294,7 @@ func qoderUserInfo(ctx context.Context, token string) (id, name, email string, e
 		id = field(payload, "uid")
 	}
 	if id == "" {
-		return "", "", "", errors.New("账号信息里没有用户标识")
+		return "", "", "", errors.New("The account info has no user identifier")
 	}
 	name = field(payload, "name")
 	if name == "" {
@@ -318,7 +318,7 @@ func keysHint(payload map[string]any) string {
 	}
 	sort.Strings(keys)
 	if len(keys) == 0 {
-		return "空对象"
+		return "Empty object"
 	}
 	return strings.Join(keys, ", ")
 }

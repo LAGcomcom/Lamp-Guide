@@ -365,7 +365,7 @@ func PostStreamed(ctx context.Context, path string, body map[string]any, session
 		}
 		message := err.Error()
 		if _, ok := ctx.Value(openCodeRequestKey{}).(openCodeRequest); ok {
-			message = "OpenCode 代理或网络连接失败"
+			message = "The OpenCode proxy or network connection failed"
 		}
 		return nil, &UpstreamError{Code: CodeTransport, Message: message}
 	}
@@ -389,7 +389,7 @@ func PostStreamed(ctx context.Context, path string, body map[string]any, session
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		rest, _ := io.ReadAll(io.LimitReader(pump, 1<<20))
 		if _, ok := ctx.Value(openCodeRequestKey{}).(openCodeRequest); ok && resp.StatusCode == http.StatusPaymentRequired {
-			return nil, &UpstreamError{Code: CodeQuota, Message: "OpenCode 账号余额不足", RetryAfter: 86400, UpstreamRID: upstreamRID}
+			return nil, &UpstreamError{Code: CodeQuota, Message: "The OpenCode account has insufficient balance", RetryAfter: 86400, UpstreamRID: upstreamRID}
 		}
 		return nil, withRID(ClassifyFailure(resp.StatusCode, string(head)+string(rest), retryAfter), upstreamRID)
 	}

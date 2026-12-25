@@ -47,7 +47,7 @@ func signHuawei(dst map[string]string, method, rawURL string, s QuotaSpec, a Acc
 	sk := a.Field("secret_access_key")
 	st := a.Field("security_token")
 	if ak == "" || sk == "" {
-		return errText("凭据缺少 AK/SK")
+		return errText("Credentials are missing the AK/SK")
 	}
 	u, err := url.Parse(rawURL)
 	if err != nil {
@@ -169,7 +169,7 @@ func signLoomy(dst map[string]string, method, path string, s QuotaSpec, a Accoun
 	ak := a.Field("access_key")
 	sk := a.Field("secret_key")
 	if ak == "" || sk == "" {
-		return errText("凭据缺少讯飞 access_key / secret_key")
+		return errText("The credential is missing the iFlytek access_key / secret_key")
 	}
 	rawPath, rawQuery := path, ""
 	if i := strings.Index(path, "?"); i >= 0 {

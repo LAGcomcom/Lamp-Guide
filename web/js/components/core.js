@@ -191,7 +191,7 @@ export function Card(opts) {
 }
 
 /* ============================== Toggle ============================== */
-export function Toggle({ checked = false, onChange, labelOn = '开', labelOff = '关', showLabel = false }) {
+export function Toggle({ checked = false, onChange, labelOn = 'On', labelOff = 'Off', showLabel = false }) {
   const box = h('button', {
     class: 'toggle', type: 'button', role: 'switch',
     'aria-checked': checked ? 'true' : 'false',
@@ -211,7 +211,7 @@ export function Toggle({ checked = false, onChange, labelOn = '开', labelOff = 
 /* ============================== Combo ============================== */
 import { Flyout, Menu } from './flyout.js';
 
-export function Combo({ options = [], value, onChange, placeholder = '选择一个窗口' }) {
+export function Combo({ options = [], value, onChange, placeholder = 'Pick a window' }) {
   let cur = value ?? (options[0] && options[0].value);
   const label = h('span', { class: 'combo-label' });
   const btn = h('button', { class: 'combo-btn', type: 'button' }, label, h('span', { class: 'combo-chev' }, icon('chevronDown')));
@@ -305,7 +305,7 @@ export function Shortcut({ keys = [], variant = 'inline', onEdit, error = false 
     for (const k of keys) keysBox.append(Keycap({ label: k, variant: 'default', error }));
     const box = h('div', { class: 'shortcut-inline' }, keysBox);
     if (onEdit) {
-      const pen = h('button', { class: 'shortcut-edit', type: 'button', 'aria-label': '更改快捷键' }, icon('pencil'));
+      const pen = h('button', { class: 'shortcut-edit', type: 'button', 'aria-label': 'Change shortcut' }, icon('pencil'));
       pen.addEventListener('click', (e) => { e.stopPropagation(); onEdit(); });
       box.append(pen);
     }
@@ -333,7 +333,7 @@ export function InfoBar({ severity = 'info', title, message, action, onClose, ic
     box.append(acts);
   }
   if (onClose) {
-    const x = h('button', { class: 'ib-close', type: 'button', 'aria-label': '关闭' }, icon('close'));
+    const x = h('button', { class: 'ib-close', type: 'button', 'aria-label': 'Close' }, icon('close'));
     x.addEventListener('click', () => { box.remove(); onClose(); });
     box.append(x);
   }

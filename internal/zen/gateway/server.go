@@ -194,7 +194,7 @@ func (s *Server) ApplyLogSettings(cfg *store.Config) {
 	s.logger.SetCategories(cats)
 	s.logger.SetFileLevel(cfg.LogLevel)
 	s.logger.SetKeepDays(cfg.LogKeepDays)
-	s.logCat(logx.CatLifecycle, "info", "日志：记录 %s，文件级别 %s，保留 %d 天",
+	s.logCat(logx.CatLifecycle, "info", "Logs: recording %s, file level %s, keeping %d days",
 		strings.Join(enabledCats(cats), ","), effectiveLogLevel(cfg.LogLevel), effectiveKeepDays(cfg.LogKeepDays))
 }
 
@@ -599,11 +599,11 @@ func (s *Server) aggregateModelCards(cfg *store.Config) []map[string]any {
 		card["aggregate"] = true
 		card["aggregate_chain"] = len(chain)
 		if m.ID == aggregatePrefix+"auto" {
-			card["description"] = "聚合自动选型：按临期和倍率依次尝试已启用候选"
+			card["description"] = "Aggregate auto-selection: tries enabled candidates in order of expiry and multiplier"
 		} else if len(chain) > 0 {
-			card["description"] = "聚合虚拟模型 · " + itoa(len(chain)) + " 站备用链 · 第 1 站 " + chain[0].channel
+			card["description"] = "Aggregate virtual model · " + itoa(len(chain)) + " station fallback chain · station 1 " + chain[0].channel
 		} else {
-			card["description"] = "聚合虚拟模型 · 当前没有可用账号或额度"
+			card["description"] = "Aggregate virtual model · no usable account or quota right now"
 		}
 		out = append(out, card)
 	}
@@ -887,7 +887,7 @@ func (s *Server) aggregateInjectableModels(cfg *store.Config) []lane.ModelInfo {
 	}
 	/* auto 排在最前：它是"我不知道用哪个"时的答案，位置本身就是推荐。 */
 	auto := lane.ModelInfo{
-		ID: aggregatePrefix + "auto", Name: "聚合自动选型",
+		ID: aggregatePrefix + "auto", Name: "Aggregate auto-selection",
 		Wire: "chat", ContextWindow: 131072, MaxOutput: 32768,
 	}
 	for _, m := range out {
@@ -953,31 +953,31 @@ func (s *Server) handleCodexCatalog(w http.ResponseWriter, r *http.Request) {
 		return priority[stateOf(models[i].ID)] > priority[stateOf(models[j].ID)]
 	})
 	levels := []map[string]any{
-		{"effort": "low", "description": "轻量，最省额度"},
-		{"effort": "medium", "description": "均衡"},
-		{"effort": "high", "description": "深思"},
+		{"effort": "low", "description": "Light, spends the least quota"},
+		{"effort": "medium", "description": "Balanced"},
+		{"effort": "high", "description": "Deep"},
 	}
 	out := []map[string]any{}
 	for _, m := range models {
-		desc := "免费车道 · 当前不可用"
+		desc := "Free lane · unavailable right now"
 		if name, ok := customName[m.ID]; ok {
-			desc = "自定义 API · " + name
+			desc = "Custom API · " + name
 		} else {
 			switch stateOf(m.ID) {
 			case lane.StateAvailable:
-				desc = "免费车道 · 实测可用"
+				desc = "Free lane · measured usable"
 			case lane.StateThrottled:
-				desc = "免费车道 · 已限额，稍后恢复"
+				desc = "Free lane · limit reached, recovering later"
 			case lane.StateUnknown:
-				desc = "免费车道 · 尚未探测"
+				desc = "Free lane · not probed yet"
 			}
 			if m.RegionSensitive {
-				desc += " · 可能被地区门拦截"
+				desc += " · may be blocked by the region gate"
 			}
 		}
 		lv := levels
 		if !m.Reasoning {
-			lv = []map[string]any{{"effort": "medium", "description": "默认"}}
+			lv = []map[string]any{{"effort": "medium", "description": "Default"}}
 		}
 		mods := []string{"text"}
 		if m.Vision {

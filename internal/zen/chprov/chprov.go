@@ -519,10 +519,10 @@ func toNum(v any) (float64, bool) {
 }
 
 // ErrNoAccount 是「这家渠道当前没有可用账户」。
-var ErrNoAccount = errors.New("chprov: 该渠道没有可用账号")
+var ErrNoAccount = errors.New("chprov: this channel has no usable account")
 
 // ErrNoSpec 是「这家渠道没有登记额度端点」。
-var ErrNoSpec = errors.New("chprov: 该渠道没有登记额度端点")
+var ErrNoSpec = errors.New("chprov: this channel has no registered quota endpoint")
 
 // short 把一段响应体截成可读的诊断串。
 func short(data []byte) string {

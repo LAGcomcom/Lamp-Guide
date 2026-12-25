@@ -37,20 +37,20 @@ import (
 func ReadQuota(ctx context.Context, id string, acct Account) Quota {
 	spec, ok := SpecOf(id)
 	if !ok {
-		return Fail("渠道 " + id + " 没有登记在本表里")
+		return Fail("Channel " + id + " Not registered in this table")
 	}
 	if acct.Empty() {
-		return Fail("未登录（没有可用凭据）")
+		return Fail("Not signed in (no usable credentials)")
 	}
 	if IsNativeChannel(id) {
 		for _, key := range QuotaExtraKeys(id) {
 			if acct.Field(key) == "" {
-				return Fail("凭据缺少 " + key)
+				return Fail("The credential is missing " + key)
 			}
 		}
 		p, status, failure := checkinRequest(ctx, "GET", spec.Quota.URL(acct), rewardHeaders(id, acct), "")
 		if failure != nil {
-			return Fail("额度请求失败，请检查网络、代理或登录会话")
+			return Fail("The quota request failed; check the network, proxy or sign-in session")
 		}
 		if failure = rewardEnvelope(id, p, status); failure != nil {
 			return Fail(failure.Message)
@@ -64,16 +64,16 @@ func ReadQuota(ctx context.Context, id string, acct Account) Quota {
 	if spec.Tier == TierNone || spec.Quota.Path == "" {
 		// 上游根本没有额度端点：这不是失败，是「没有到期概念」。
 		// 按永久参与 —— 用户要的是「这家也在轮换里」，代价是耗尽后失败一次。
-		return Quota{Never: true, Detail: "上游没有额度端点，按永久额度参与轮换"}
+		return Quota{Never: true, Detail: "The upstream has no quota endpoint, so it joins rotation on permanent quota"}
 	}
 	if spec.Tier == TierExpiry {
 		// 华为云签名要求 AK/SK 齐全；缺一半时发出去的请求必然 401，提前说清楚。
 		if spec.Quota.Auth == AuthHuaweiAKSK &&
 			(acct.Field("access_key_id") == "" || acct.Field("secret_access_key") == "") {
-			return Fail("凭据缺少 AK/SK")
+			return Fail("Credentials are missing the AK/SK")
 		}
 		if spec.Quota.Auth == AuthLoomySign && acct.Field("access_key") == "" {
-			return Fail("凭据缺少讯飞签名用的 access_key / secret_key")
+			return Fail("The credential is missing the access_key / secret_key used for iFlytek signing")
 		}
 	}
 
@@ -90,20 +90,20 @@ func ReadQuota(ctx context.Context, id string, acct Account) Quota {
 	case "POST":
 		code, body, err = HTTPPost(ctx, url, headers, spec.Quota.Body)
 	default:
-		return Fail("未支持的请求方法 " + spec.Quota.Method)
+		return Fail("Unsupported request method " + spec.Quota.Method)
 	}
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
-			return Fail("额度端点超时")
+			return Fail("The quota endpoint timed out")
 		}
-		return Fail("额度请求失败：" + err.Error())
+		return Fail("The quota request failed: " + err.Error())
 	}
 	switch {
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
 		// 凭据被上游拒绝：这一家现在发不出请求，剔除是对的。但**必须留下原因** ——
 		// 否则面板只显示「上游说不可用」，而用户要去做的其实是「重新登录」，
 		// 与「额度真的用光了」是两件完全不同的事。
-		return Quota{Detail: "凭据被拒绝（" + statusText(code, body) + "）：这一家需要重新登录"}
+		return Quota{Detail: "The credential was refused (" + statusText(code, body) + "): this channel needs a new sign-in"}
 	case code < 200 || code >= 300:
 		return Fail(statusText(code, body))
 	}
@@ -128,7 +128,7 @@ func authHeaders(s QuotaSpec, a Account) (map[string]string, error) {
 	case AuthCookie:
 		cookie := a.Field("cookie")
 		if cookie == "" {
-			return nil, errors.New("凭据缺少登录会话 Cookie")
+			return nil, errors.New("The credential is missing the sign-in session cookie")
 		}
 		h["cookie"] = cookie
 	case AuthHuaweiAKSK:
@@ -154,11 +154,11 @@ func authHeaders(s QuotaSpec, a Account) (map[string]string, error) {
 // parseQuota 按渠道形状归一。handler 缺席时走通用深搜（只找最早作废时刻）。
 func parseQuota(spec Spec, acct Account, body []byte) Quota {
 	if len(strings.TrimSpace(string(body))) == 0 {
-		return Fail("额度端返回空响应体")
+		return Fail("The quota endpoint returned an empty body")
 	}
 	var payload any
 	if json.Unmarshal(body, &payload) != nil {
-		return Fail("额度响应无法解析：" + short(body))
+		return Fail("The quota response can't be parsed: " + short(body))
 	}
 	if h, ok := shapeHandlers[spec.ID]; ok {
 		return h(spec, acct, payload)
@@ -171,7 +171,7 @@ func parseQuota(spec Spec, acct Account, body []byte) Quota {
 func ParseQuota(id string, body []byte) Quota {
 	spec, ok := SpecOf(id)
 	if !ok {
-		return Fail("未登记渠道: " + id)
+		return Fail("Unregistered channel: " + id)
 	}
 	return parseQuota(spec, Account{}, body)
 }
@@ -184,7 +184,7 @@ func genericQuota(spec Spec, payload any) Quota {
 		}
 		// 有余额但没有到期时刻：这家是 TierExpiry 却这次没下发时间字段，
 		// 按永久参与（不是剔除）。剔除会让一次上游改字段把它静默从轮换里拿走。
-		return Quota{Never: true, Detail: "报文里有余额，但没有到期时刻"}
+		return Quota{Never: true, Detail: "The payload has a balance but no expiry time"}
 	}
 	if spec.Tier == TierNone {
 		return Quota{Never: true}
@@ -198,7 +198,7 @@ func numeric(v any) (float64, bool) { return toNum(v) }
 func qoderQuota(_ Spec, _ Account, payload any) Quota {
 	root, _ := flatten(payload).(map[string]any)
 	if root == nil {
-		return Fail("额度响应不是对象")
+		return Fail("The quota response isn't an object")
 	}
 	if root["isQuotaExceeded"] == true || root["is_exceeded"] == true {
 		return Unusable()
@@ -208,7 +208,7 @@ func qoderQuota(_ Spec, _ Account, payload any) Quota {
 	if plan == nil && addon == nil {
 		// Embedded sidecar /quota uses the normalized Quota structure.
 		if _, ok := numeric(root["remaining"]); !ok {
-			return Fail("响应里没有 userQuota / addOnQuota")
+			return Fail("The response has no userQuota / addOnQuota")
 		}
 		plan = root
 	}
@@ -303,17 +303,17 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 	"zcode": func(_ Spec, _ Account, payload any) Quota {
 		root, _ := payload.(map[string]any)
 		if root == nil {
-			return Fail("额度响应不是对象")
+			return Fail("The quota response isn't an object")
 		}
 		if code, ok := numeric(root["code"]); ok && code != 0 {
-			return Fail("上游返回业务码 " + strconv.Itoa(int(code)))
+			return Fail("The upstream returned business code " + strconv.Itoa(int(code)))
 		}
 		data := objField(root, "data")
 		if data == nil {
-			return Fail("响应里没有 data")
+			return Fail("The response has no data")
 		}
 		if mode, _ := data["displayMode"].(string); mode == "enterprise" {
-			return Quota{Never: true, Detail: "企业版不下发额度数字（只有外链），按永久额度参与"}
+			return Quota{Never: true, Detail: "The enterprise edition sends no quota numbers (only an external link), so it joins on permanent quota"}
 		}
 		buckets, _ := data["balances"].([]any)
 		q := Quota{}
@@ -347,7 +347,7 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 		}
 		if !q.Known && remain > 0 {
 			q.Never = true
-			q.Detail = "有余额但没有到期时刻"
+			q.Detail = "There's a balance but no expiry time"
 		}
 		if !q.Known && !q.Never {
 			// 空桶数组是**上游明确说「没有额度」**（0 是「已用光」的语义），
@@ -355,7 +355,7 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 			// 用户分不清是没钱、没订阅，还是 token 过期。
 			root, _ := payload.(map[string]any)
 			_ = root
-			return Quota{Detail: "余额报文里没有任何额度桶（没订阅或已用光）"}
+			return Quota{Detail: "The balance payload has no quota bucket at all (no subscription, or all used up)"}
 		}
 		return q
 	},
@@ -377,17 +377,17 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 		root, _ := payload.(map[string]any)
 		data := objField(root, "data")
 		if data == nil {
-			return Fail("响应里没有 data")
+			return Fail("The response has no data")
 		}
 		bal, ok := numeric(data["balance"])
 		if !ok {
-			return Fail("响应里没有 balance 字段")
+			return Fail("The response has no balance field")
 		}
 		if bal <= 0 {
 			return Unusable()
 		}
 		return Quota{Never: true, Remaining: "$" + strconv.FormatFloat(bal/100000, 'f', 2, 64),
-			Detail: "余额是聚合标量，没有到期时刻"}
+			Detail: "The balance is an aggregate scalar with no expiry time"}
 	},
 
 	// raccoon：available_points 是核心字段；分项 reward/daily/monthly/topup 逐桶。
@@ -397,25 +397,25 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 	"raccoon": func(_ Spec, _ Account, payload any) Quota {
 		root, _ := payload.(map[string]any)
 		if root == nil {
-			return Fail("额度响应不是对象")
+			return Fail("The quota response isn't an object")
 		}
 		d := objField(root, "data")
 		if d == nil {
 			d = root
 		}
 		if v, ok := numeric(root["code"]); ok && v != 0 {
-			return Quota{Detail: "上游业务码 " + strconv.Itoa(int(v)) + "：" + field(root, "message")}
+			return Quota{Detail: "upstream business code " + strconv.Itoa(int(v)) + "：" + field(root, "message")}
 		}
 		avail, ok := numeric(d["available_points"])
 		if !ok {
-			return Fail("响应里没有 available_points")
+			return Fail("The response has no available_points")
 		}
 		if avail <= 0 {
 			return Unusable()
 		}
 		// 这一家的余额没有到期时刻（服务端按日自动发放 daily_grant，但报文不下发
 		// 「哪天发」）：按永久参与，**不**猜次日零点。
-		q := Quota{Never: true, Remaining: strconv.FormatFloat(avail, 'f', -1, 64) + " 积分"}
+		q := Quota{Never: true, Remaining: strconv.FormatFloat(avail, 'f', -1, 64) + " credits"}
 		parts := []string{}
 		for _, k := range []string{"reward_points", "daily_points", "monthly_points", "topup_points"} {
 			if v, ok := numeric(d[k]); ok && v > 0 {
@@ -423,9 +423,9 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 			}
 		}
 		if len(parts) > 0 {
-			q.Detail = "分项：" + strings.Join(parts, " · ") + "（没有到期时刻）"
+			q.Detail = "Breakdown: " + strings.Join(parts, " · ") + "(no expiry time)"
 		} else {
-			q.Detail = "没有到期时刻"
+			q.Detail = "No expiry time"
 		}
 		return q
 	},
@@ -440,14 +440,14 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 		if hasDaily && daily > 0 {
 			q.Known = true
 			q.ExpiryMS = NextDayStartMS(time.Now())
-			q.Detail = "每日赠送额度当日 24:00 作废"
+			q.Detail = "The daily grant expires at 24:00 today"
 		}
 		parts := []string{}
 		if hasPerm {
-			parts = append(parts, "永久 "+strconv.FormatFloat(permanent, 'f', -1, 64))
+			parts = append(parts, "Permanent "+strconv.FormatFloat(permanent, 'f', -1, 64))
 		}
 		if hasDaily {
-			parts = append(parts, "每日 "+strconv.FormatFloat(daily, 'f', -1, 64))
+			parts = append(parts, "Daily "+strconv.FormatFloat(daily, 'f', -1, 64))
 		}
 		if len(parts) > 0 {
 			q.Remaining = strings.Join(parts, " · ")
@@ -456,10 +456,10 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 			return q
 		}
 		if hasPerm && permanent > 0 {
-			return Quota{Never: true, Remaining: q.Remaining, Detail: "只有永久积分"}
+			return Quota{Never: true, Remaining: q.Remaining, Detail: "Permanent credits only"}
 		}
 		if len(parts) == 0 {
-			return Fail("两池都读不到（balance / dailyBalance 均缺失）")
+			return Fail("Neither pool can be read (balance and dailyBalance are both missing)")
 		}
 		return Unusable()
 	},
@@ -468,7 +468,7 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 	"gemini": func(_ Spec, _ Account, payload any) Quota {
 		root, _ := payload.(map[string]any)
 		if root == nil {
-			return Fail("额度响应不是对象")
+			return Fail("The quota response isn't an object")
 		}
 		// 未授权时上游不给桶，只有 error；这时如实报「未登录」。
 		if e := objField(root, "error"); e != nil {
@@ -476,18 +476,18 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 				return Unusable()
 			}
 		}
-		return Quota{Never: true, Detail: "配额按模型分桶，报文里没有到期字段"}
+		return Quota{Never: true, Detail: "Quota is bucketed per model and the payload has no expiry field"}
 	},
 
 	// CodeArts only assigns the package end date to positive basic credits.
 	"codearts": func(_ Spec, _ Account, payload any) Quota {
 		root, _ := flatten(payload).(map[string]any)
 		if root == nil {
-			return Fail("额度响应不是对象")
+			return Fail("The quota response isn't an object")
 		}
 		metrics, ok := root["metrics"].([]any)
 		if !ok {
-			return Fail("响应里没有 metrics")
+			return Fail("The response has no metrics")
 		}
 		q := Quota{}
 		var total float64
@@ -514,7 +514,7 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 		if total <= 0 {
 			return Unusable()
 		}
-		q.Remaining = strconv.FormatFloat(total, 'f', -1, 64) + " 积分"
+		q.Remaining = strconv.FormatFloat(total, 'f', -1, 64) + " credits"
 		q.Never = !q.Known
 		return q
 	},
@@ -523,7 +523,7 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 		root, _ := flatten(payload).(map[string]any)
 		list, ok := root["user_entitlement_pack_list"].([]any)
 		if !ok {
-			return Fail("响应里没有 user_entitlement_pack_list")
+			return Fail("The response has no user_entitlement_pack_list")
 		}
 		q := Quota{}
 		var total float64
@@ -560,7 +560,7 @@ var shapeHandlers = map[string]func(Spec, Account, any) Quota{
 		if total <= 0 {
 			return Unusable()
 		}
-		q.Remaining = strconv.FormatFloat(total, 'f', -1, 64) + " 积分"
+		q.Remaining = strconv.FormatFloat(total, 'f', -1, 64) + " credits"
 		q.Never = !q.Known
 		return q
 	},
@@ -576,17 +576,17 @@ func ChannelQuotaDetail(spec Spec, q Quota) string {
 	case q.Failed:
 		return q.Detail
 	case q.Known:
-		return "读到真实到期时刻（" + strconv.FormatInt(q.ExpiryMS, 10) + "）"
+		return "real expiry time read (" + strconv.FormatInt(q.ExpiryMS, 10) + "）"
 	case q.Never:
 		if q.Detail != "" {
 			return q.Detail
 		}
-		return "只有永久/长期额度"
+		return "only permanent or long-lived quota"
 	default:
 		if q.Detail != "" {
 			return q.Detail
 		}
-		return "上游说这份额度不可用"
+		return "The upstream says this quota is unusable"
 	}
 }
 
@@ -598,14 +598,14 @@ func ChannelQuotaDetail(spec Spec, q Quota) string {
 func buddyQuota(_ Spec, _ Account, payload any) Quota {
 	root, _ := payload.(map[string]any)
 	if root == nil {
-		return Fail("额度响应不是对象")
+		return Fail("The quota response isn't an object")
 	}
 	if code, ok := numeric(root["code"]); ok && code != 0 {
-		return Fail("上游业务码 " + strconv.Itoa(int(code)))
+		return Fail("upstream business code " + strconv.Itoa(int(code)))
 	}
 	data := objField(root, "data")
 	if data == nil {
-		return Fail("响应里没有 data（可能返回了 HTML 错误页）")
+		return Fail("The response has no data (it may have returned an HTML error page)")
 	}
 	resp := objField(data, "Response")
 	if resp == nil {
@@ -613,21 +613,21 @@ func buddyQuota(_ Spec, _ Account, payload any) Quota {
 		resp = objField(data, "response")
 	}
 	if resp == nil {
-		return Fail("响应里没有 Response（两层嵌套的第一层没对上）")
+		return Fail("The response has no Response (the first of the two nesting levels didn't match)")
 	}
 	inner := objField(resp, "Data")
 	if inner == nil {
 		inner = objField(resp, "data")
 	}
 	if inner == nil {
-		return Fail("响应里没有 Data（两层嵌套的第二层没对上）")
+		return Fail("The response has no Data (the second of the two nesting levels didn't match)")
 	}
 	accounts, _ := inner["Accounts"].([]any)
 	if len(accounts) == 0 {
 		accounts, _ = inner["accounts"].([]any)
 	}
 	if len(accounts) == 0 {
-		return Fail("响应里没有 Accounts 数组")
+		return Fail("The response has no Accounts array")
 	}
 	now := time.Now().UnixMilli()
 	q := Quota{}
@@ -679,7 +679,7 @@ func buddyQuota(_ Spec, _ Account, payload any) Quota {
 		}
 	}
 	if remain > 0 {
-		q.Remaining = strconv.FormatFloat(remain, 'f', -1, 64) + " 积分"
+		q.Remaining = strconv.FormatFloat(remain, 'f', -1, 64) + " credits"
 	}
 	if q.Known {
 		return q
@@ -687,18 +687,18 @@ func buddyQuota(_ Spec, _ Account, payload any) Quota {
 	if active > 0 {
 		// 有有效包但一个都没有扣费截止时刻：按「永久」参与（不是剔除）。
 		q.Never = true
-		q.Detail = "有有效资源包，但没有下发扣费截止时刻"
+		q.Detail = "There are valid resource packs but no billing cutoff was sent"
 		return q
 	}
 	// 一个有效包都没有：额度确实用光了（0 是「已用光」的语义，这里也确实是）。
-	q.Detail = "没有有效资源包（都已过期或已扣费终止）"
+	q.Detail = "No valid resource packs (all expired or billing already stopped)"
 	return q
 }
 
 func officeaceQuota(_ Spec, _ Account, payload any) Quota {
 	root, _ := flatten(payload).(map[string]any)
 	if root == nil {
-		return Fail("额度响应不是对象")
+		return Fail("The quota response isn't an object")
 	}
 	groups, hasGroups := root["creditGroups"].([]any)
 	if !hasGroups {
@@ -755,7 +755,7 @@ func officeaceQuota(_ Spec, _ Account, payload any) Quota {
 	if total <= 0 {
 		return Unusable()
 	}
-	q.Remaining = strconv.FormatFloat(total, 'f', -1, 64) + " 积分"
+	q.Remaining = strconv.FormatFloat(total, 'f', -1, 64) + " credits"
 	q.Never = !q.Known
 	return q
 }

@@ -96,7 +96,7 @@ export function ListView({
     while (root.firstChild) root.removeChild(root.firstChild);
     if (!data.length) {
       root.classList.add('is-empty');
-      root.append(h('div', { class: 'lv-empty', text: '暂无内容' }));
+      root.append(h('div', { class: 'lv-empty', text: 'Nothing here yet' }));
     } else {
       root.classList.remove('is-empty');
       for (let i = 0; i < data.length; i += 1) root.append(buildItem(data[i], i));

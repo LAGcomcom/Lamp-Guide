@@ -266,7 +266,7 @@ func (s *Server) aggregateTurn(ctx context.Context, req lane.Request, chain []ag
 		}
 		if uerr == nil {
 			if i > 0 && s.logger != nil {
-				s.logger.Infof("聚合：前 %d 站未接住，已由 %s/%s 接住", i, t.channel, t.realID)
+				s.logger.Infof("Aggregate: the first %d stations didn't take it; %s/%s did", i, t.channel, t.realID)
 			}
 			return outcome, nil
 		}
@@ -275,10 +275,10 @@ func (s *Server) aggregateTurn(ctx context.Context, req lane.Request, chain []ag
 		if uerr.Code == lane.CodeAborted || ctx.Err() != nil {
 			return outcome, uerr
 		}
-		s.logCat(logx.CatRouting, "warn", "聚合候选 %s/%s 失败: %s", t.channel, t.realID, uerr.Message)
+		s.logCat(logx.CatRouting, "warn", "Aggregate candidate %s/%s failed: %s", t.channel, t.realID, uerr.Message)
 	}
 	if lastErr == nil {
-		lastErr = &lane.UpstreamError{Code: lane.CodeQuota, Message: "聚合链上没有可用的渠道：先登录账号，或等额度探测跑完"}
+		lastErr = &lane.UpstreamError{Code: lane.CodeQuota, Message: "No usable channel on the aggregate chain: sign in an account first, or wait for the quota probe to finish"}
 	}
 	return lane.Outcome{}, lastErr
 }
@@ -391,12 +391,12 @@ func (s *Server) aggregateReadyKeys(n int) []string {
 // 客户端拿到的是一个可直接执行的指路，而不是一句 not found。
 func (s *Server) errNoAggregate(model string) string {
 	if !s.Store.Config().AggregateEnabled {
-		return "聚合路由未开启：到「聚合」面打开「按临期顺序自动挑渠道」，或改用具体模型 id"
+		return "Aggregate routing is off: turn on \"pick channels automatically by expiry\" on the Aggregate page, or use a specific model id"
 	}
 	if aggregateKey(model) == "auto" {
-		return "聚合路由当前没有可用的候选渠道：先登录 WorkBuddy / Qoder 账号，或在「聚合」面重算临期"
+		return "Aggregate routing has no usable candidate channel right now: sign in a WorkBuddy / Qoder account first, or recompute expiry on the Aggregate page"
 	}
-	return "没有规范名 " + aggregateKey(model) + "：模型选择器里的 aggregate/ 条目就是全部可选项"
+	return "No canonical name " + aggregateKey(model) + ": the aggregate/ entries in the model picker are the whole list of options"
 }
 
-var errAggregateOff = errors.New("aggregate: 没有可用候选")
+var errAggregateOff = errors.New("aggregate: no usable candidates")

@@ -58,14 +58,14 @@ import (
 func startTicket(ctx context.Context, spec Spec) (LoginSession, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		return LoginSession{}, errors.New("本机回环监听失败：" + err.Error())
+		return LoginSession{}, errors.New("Binding the local loopback failed: " + err.Error())
 	}
 	port := ln.Addr().(*net.TCPAddr).Port
 	ticketID := uuidV4()
 	secret, err := randomHex(32)
 	if err != nil {
 		ln.Close()
-		return LoginSession{}, errors.New("生成票据密钥失败：" + err.Error())
+		return LoginSession{}, errors.New("Generating the ticket key failed: " + err.Error())
 	}
 	callback := "http://127.0.0.1:" + strconv.Itoa(port) + spec.Login.CallbackPath
 	doer := spec.Login.TicketBase +
@@ -102,13 +102,13 @@ func serveTicketCallback(ln net.Listener, spec Spec, ticketID string) {
 		sec := r.URL.Query().Get("secret")
 		if sec == "" {
 			w.WriteHeader(400)
-			_, _ = io.WriteString(w, "回调里没有 secret：登录没走完，或这一页是被直接打开的。")
+			_, _ = io.WriteString(w, "The callback carries no secret: the sign-in didn't finish, or this page was opened directly.")
 			return
 		}
 		codeMu.Lock()
 		codeTab[spec.ID+"|"+ticketID] = sec
 		codeMu.Unlock()
-		_, _ = io.WriteString(w, "授权已收到，可以关掉这个页面回到面板了。")
+		_, _ = io.WriteString(w, "Authorization received; you can close this page and go back to the dashboard.")
 	})
 	srv.Handler = mux
 	go func() {
@@ -150,7 +150,7 @@ func pollTicket(ctx context.Context, spec Spec, sess LoginSession) (string, Acco
 		if code >= 200 && code < 300 {
 			return "pending", Account{}, nil
 		}
-		return "", Account{}, errors.New("票据轮询响应无法解析：" + statusText(code, raw))
+		return "", Account{}, errors.New("The ticket poll response can't be parsed: " + statusText(code, raw))
 	}
 	if acct, done := ticketCredential(payload); done {
 		codeMu.Lock()
@@ -170,11 +170,11 @@ func pollTicket(ctx context.Context, spec Spec, sess LoginSession) (string, Acco
 	msg := statusText(code, raw)
 	if code == http.StatusUnauthorized || code == http.StatusForbidden {
 		Forget(spec.ID)
-		return "", Account{}, errors.New("票据被上游拒了：" + msg)
+		return "", Account{}, errors.New("The upstream refused the ticket: " + msg)
 	}
 	if isTicketTerminal(payload, msg) {
 		Forget(spec.ID)
-		return "", Account{}, errors.New("票据已失效，请重开登录：" + msg)
+		return "", Account{}, errors.New("The ticket has expired; start the sign-in again: " + msg)
 	}
 	return "pending", Account{}, nil
 }
@@ -191,10 +191,10 @@ func pollTicket(ctx context.Context, spec Spec, sess LoginSession) (string, Acco
 // 按 code 判会把「用户还在输密码」判成失败，按文案判又会把每次 pending 判成失败；
 // 必须两句一起看。
 func isTicketTerminal(payload map[string]any, msg string) bool {
-	if strings.Contains(msg, "密钥不能为空") {
+	if strings.Contains(msg, "The key can't be empty") {
 		return false
 	}
-	if strings.Contains(msg, "无效ticketId") || strings.Contains(msg, "invalid ticket") {
+	if strings.Contains(msg, "Invalid ticketId") || strings.Contains(msg, "invalid ticket") {
 		return true
 	}
 	if strings.Contains(msg, "method POST not found") || strings.Contains(msg, "APIG.0101") {
@@ -202,7 +202,7 @@ func isTicketTerminal(payload map[string]any, msg string) bool {
 	}
 	if ec := field(payload, "error_code"); ec == "TM.00001001" {
 		// 同一个业务码下的两种语义：只有「密钥不能为空」是 pending。
-		return !strings.Contains(msg, "密钥不能为空")
+		return !strings.Contains(msg, "The key can't be empty")
 	}
 	return false
 }
@@ -268,20 +268,20 @@ func startClaw(ctx context.Context, spec Spec) (LoginSession, error) {
 		return LoginSession{}, err
 	}
 	if code < 200 || code >= 300 {
-		return LoginSession{}, errors.New("授权状态登记失败：" + statusText(code, raw))
+		return LoginSession{}, errors.New("Registering the authorization state failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return LoginSession{}, errors.New("授权状态响应无法解析：" + short(raw))
+		return LoginSession{}, errors.New("The authorization state response can't be parsed: " + short(raw))
 	}
 	d, _ := flatten(payload).(map[string]any)
 	state := firstNonEmpty(field(d, "state"), field(payload, "state"))
 	if state == "" {
-		return LoginSession{}, errors.New("上游没有给出 state")
+		return LoginSession{}, errors.New("The upstream returned no state")
 	}
 	verifier, challenge, err := pkcePair()
 	if err != nil {
-		return LoginSession{}, errors.New("生成 PKCE 对失败：" + err.Error())
+		return LoginSession{}, errors.New("Generating the PKCE pair failed: " + err.Error())
 	}
 	// ⚠️ code_challenge_method 恒为 SHA-256（不是 RFC 的 S256）：IAM 只认这一个，
 	// 写 S256 直接 400 IAM.0007 codeChallengeMethod must be SHA-256（已实测）；
@@ -333,11 +333,11 @@ func pollClaw(ctx context.Context, spec Spec, sess LoginSession) (string, Accoun
 		return "pending", Account{}, nil
 	}
 	if code < 200 || code >= 300 {
-		return "", Account{}, errors.New("授权码轮询失败：" + statusText(code, raw))
+		return "", Account{}, errors.New("Authorization code polling failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return "", Account{}, errors.New("授权码响应无法解析：" + short(raw))
+		return "", Account{}, errors.New("The authorization code response can't be parsed: " + short(raw))
 	}
 	d, _ := flatten(payload).(map[string]any)
 	codeVal := firstNonEmpty(field(d, "code"), field(payload, "code"))
@@ -363,11 +363,11 @@ func pollClaw(ctx context.Context, spec Spec, sess LoginSession) (string, Accoun
 func exchangeClawToken(ctx context.Context, spec Spec, sess LoginSession, code string) (Account, error) {
 	key, err := newDPoPKey()
 	if err != nil {
-		return Account{}, errors.New("生成 DPoP 密钥失败：" + err.Error())
+		return Account{}, errors.New("Generating the DPoP key failed: " + err.Error())
 	}
 	proof, err := key.sign("POST", spec.Login.ExchangeURL)
 	if err != nil {
-		return Account{}, errors.New("DPoP 签名失败：" + err.Error())
+		return Account{}, errors.New("DPoP signing failed: " + err.Error())
 	}
 	form := url.Values{}
 	form.Set("client_id", spec.Login.ClientID)
@@ -385,21 +385,21 @@ func exchangeClawToken(ctx context.Context, spec Spec, sess LoginSession, code s
 		return Account{}, err
 	}
 	if status < 200 || status >= 300 {
-		return Account{}, errors.New("换 STS 凭据失败：" + statusText(status, raw))
+		return Account{}, errors.New("Exchanging the STS credentials failed: " + statusText(status, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return Account{}, errors.New("STS 响应无法解析：" + short(raw))
+		return Account{}, errors.New("The STS response can't be parsed: " + short(raw))
 	}
 	cred, _ := payload["credentials"].(map[string]any)
 	if cred == nil {
-		return Account{}, errors.New("STS 响应里没有 credentials：" + short(raw))
+		return Account{}, errors.New("The STS response has no credentials:" + short(raw))
 	}
 	akey := firstNonEmpty(field(cred, "access_key_id"), field(cred, "access"))
 	skey := firstNonEmpty(field(cred, "secret_access_key"), field(cred, "secret"))
 	stok := firstNonEmpty(field(cred, "security_token"), field(cred, "securitytoken"))
 	if akey == "" || skey == "" || stok == "" {
-		return Account{}, errors.New("STS 凭据三件套不全（AK/SK/securityToken）：" + short(raw))
+		return Account{}, errors.New("The STS credential triple is incomplete (AK/SK/securityToken):" + short(raw))
 	}
 	extra := map[string]string{
 		"access_key_id":     akey,
@@ -462,11 +462,11 @@ func startQRPage(ctx context.Context, spec Spec) (LoginSession, error) {
 		return LoginSession{}, err
 	}
 	if status < 200 || status >= 300 {
-		return LoginSession{}, errors.New("二维码授权页请求失败：" + statusText(status, raw))
+		return LoginSession{}, errors.New("Requesting the QR authorization page failed: " + statusText(status, raw))
 	}
 	uuidVal := extractWechatUUID(string(raw))
 	if uuidVal == "" {
-		return LoginSession{}, errors.New("授权页里没找到二维码句柄（uuid）")
+		return LoginSession{}, errors.New("No QR handle (uuid) found on the authorization page")
 	}
 	s := LoginSession{
 		Channel: spec.ID, Kind: LoginQR,
@@ -525,12 +525,12 @@ func takeUUID(s string) string {
 func startQRContent(ctx context.Context, spec Spec) (LoginSession, error) {
 	raw, err := randomHex(16)
 	if err != nil {
-		return LoginSession{}, errors.New("生成扫码 code 失败：" + err.Error())
+		return LoginSession{}, errors.New("Generating the QR code failed: " + err.Error())
 	}
 	content := strings.ReplaceAll(spec.Login.QRContent, "{{code}}", raw)
 	png, err := qrcode.Encode(content, qrcode.Medium, 320)
 	if err != nil {
-		return LoginSession{}, errors.New("渲染二维码失败：" + err.Error())
+		return LoginSession{}, errors.New("Rendering the QR code failed: " + err.Error())
 	}
 	s := LoginSession{
 		Channel: spec.ID, Kind: LoginQR,
@@ -569,7 +569,7 @@ func signHuaweiV11(dst map[string]string, method, rawURL string, s QuotaSpec, a 
 	sk := a.Field("secret_access_key")
 	st := a.Field("security_token")
 	if ak == "" || sk == "" {
-		return errText("凭据缺少 AK/SK")
+		return errText("Credentials are missing the AK/SK")
 	}
 	u, err := url.Parse(rawURL)
 	if err != nil {
