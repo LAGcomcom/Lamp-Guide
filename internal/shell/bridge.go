@@ -38,7 +38,7 @@ type Handler func(method string, payload json.RawMessage) (json.RawMessage, erro
 func (l *Loop) Handle(raw string) string {
 	var req request
 	if err := json.Unmarshal([]byte(raw), &req); err != nil {
-		return marshal(reply{ID: req.ID, OK: false, Error: "请求格式不合法"})
+		return marshal(reply{ID: req.ID, OK: false, Error: "The request format is invalid"})
 	}
 
 	if req.Method == "DIAG" {
@@ -54,7 +54,7 @@ func (l *Loop) Handle(raw string) string {
 	}
 
 	if l.Handler == nil {
-		return marshal(reply{ID: req.ID, OK: false, Error: "后台尚未就绪"})
+		return marshal(reply{ID: req.ID, OK: false, Error: "The backend isn't ready yet"})
 	}
 
 	data, err := l.Handler(req.Method, req.Payload)
@@ -103,7 +103,7 @@ func (l *Loop) handleWindow(req request) (reply, bool) {
 		var hits HitRegions
 		if len(req.Payload) > 0 {
 			if err := json.Unmarshal(req.Payload, &hits); err != nil {
-				return reply{OK: false, Error: "标题栏热区参数不合法"}, true
+				return reply{OK: false, Error: "The title-bar hit area parameters are invalid"}, true
 			}
 		}
 		l.Window.SetHitRegions(hits)
@@ -146,7 +146,7 @@ func (l *Loop) handleWindow(req request) (reply, bool) {
 func marshal(r reply) string {
 	b, err := json.Marshal(r)
 	if err != nil {
-		return fmt.Sprintf(`{"id":%d,"ok":false,"error":"序列化失败"}`, r.ID)
+		return fmt.Sprintf(`{"id":%d,"ok":false,"error":"serialization failed"}`, r.ID)
 	}
 	return string(b)
 }

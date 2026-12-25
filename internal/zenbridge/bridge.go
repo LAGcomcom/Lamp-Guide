@@ -33,7 +33,7 @@ func New(srv *gateway.Server) *Bridge { return &Bridge{srv: srv} }
 // /admin/api/<path>, and returns the response the UI would have parsed.
 func (b *Bridge) AdminRequest(path string, body any) (int, []byte, error) {
 	if b == nil || b.srv == nil {
-		return 0, nil, fmt.Errorf("网关未启动")
+		return 0, nil, fmt.Errorf("The gateway isn't running")
 	}
 
 	var rdr io.Reader

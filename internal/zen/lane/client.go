@@ -214,7 +214,7 @@ func (l *Lane) MarkThrottled(model string, retryAfterSec int) {
 	l.throttle.MarkThrottled(model, retryAfterSec)
 	l.mu.Lock()
 	l.availability[model] = ProbeResult{Model: model, State: StateThrottled,
-		At: time.Now().UnixMilli(), Detail: "实时限额（等待恢复）"}
+		At: time.Now().UnixMilli(), Detail: "Live limit (waiting to recover)"}
 	l.mu.Unlock()
 	l.fireChange()
 }
@@ -240,7 +240,7 @@ func (l *Lane) NoteRealSuccess(model string) {
 		return
 	}
 	l.availability[model] = ProbeResult{Model: model, State: StateAvailable,
-		At: now.UnixMilli(), Detail: "真实请求成功（实测可用）"}
+		At: now.UnixMilli(), Detail: "real request succeeded (measured usable)"}
 	l.mu.Unlock()
 	l.throttle.MarkOK(model)
 	l.fireChange()
@@ -522,7 +522,7 @@ func (l *Lane) ProbeRound(ctx context.Context, manual bool) {
 			prev, had := l.availability[m.ID]
 			if !had || prev.State == "" {
 				l.availability[m.ID] = ProbeResult{Model: m.ID, State: StateAvailable,
-					At: time.Now().UnixMilli(), Detail: "在列（免费池名单即判定）"}
+					At: time.Now().UnixMilli(), Detail: "Listed (the free-pool list decides it)"}
 			}
 			allThrottled = false
 			l.mu.Unlock()
@@ -605,7 +605,7 @@ func (l *Lane) ProbeOneCtx(ctx context.Context, model string) ProbeResult {
 		return ProbeResult{Model: model, State: StateUnknown, At: time.Now().UnixMilli()}
 	}
 	if entry.RequiresKey || entry.Channel == "" && !l.OpenCodeCanServe(entry.ID) {
-		return ProbeResult{Model: model, State: StateUnavailable, At: time.Now().UnixMilli(), Detail: "此模型需要配置渠道 API Key"}
+		return ProbeResult{Model: model, State: StateUnavailable, At: time.Now().UnixMilli(), Detail: "This model needs a channel API key configured"}
 	}
 
 	var r ProbeResult
@@ -613,7 +613,7 @@ func (l *Lane) ProbeOneCtx(ctx context.Context, model string) ProbeResult {
 		// Presence in the free-pool roster is the verdict; probing would only
 		// spend a scheduling slot.
 		r = ProbeResult{Model: entry.ID, State: StateAvailable, At: time.Now().UnixMilli(),
-			Detail: "在列（免费池名单即判定）"}
+			Detail: "Listed (the free-pool list decides it)"}
 		l.applyVerdict(model, r)
 	} else {
 		// The button asks "can this model answer right now", so the raw verdict
@@ -653,7 +653,7 @@ func (l *Lane) probeModelFor(ctx context.Context, m ModelInfo) ProbeResult {
 		}
 		l.ocMu.Unlock()
 		if picked == nil {
-			return ProbeResult{Model: m.ID, State: StateUnavailable, At: time.Now().UnixMilli(), Detail: "此模型需要配置渠道 API Key"}
+			return ProbeResult{Model: m.ID, State: StateUnavailable, At: time.Now().UnixMilli(), Detail: "This model needs a channel API key configured"}
 		}
 		ctx = context.WithValue(ctx, openCodeRequestKey{}, openCodeRequest{picked.account, picked.client})
 	}
@@ -983,16 +983,16 @@ func (l *Lane) attemptModel(ctx context.Context, req Request, model, effort stri
 	l.mu.RUnlock()
 	if entry == nil {
 		if req.Channel != "" {
-			return Outcome{}, &UpstreamError{Code: CodeServer, Message: "该渠道已不再提供此模型"}, false
+			return Outcome{}, &UpstreamError{Code: CodeServer, Message: "This channel no longer offers this model"}, false
 		}
 		entry = &ModelInfo{ID: base, Name: base, Wire: WireFor(base),
 			Reasoning: true, ContextWindow: 131072, MaxOutput: 8192, CanDisableThinking: true}
 	}
 	if req.FreeOnly && !entry.BackgroundFree() {
-		return Outcome{}, &UpstreamError{Code: CodeQuota, Message: "后台任务没有可确认免费的模型"}, false
+		return Outcome{}, &UpstreamError{Code: CodeQuota, Message: "No model the background task can confirm as free"}, false
 	}
 	if entry.RequiresKey || entry.Channel == "" && !l.OpenCodeCanServe(base) {
-		return Outcome{}, &UpstreamError{Code: CodeCredential, Message: "此模型需要配置渠道 API Key"}, false
+		return Outcome{}, &UpstreamError{Code: CodeCredential, Message: "This model needs a channel API key configured"}, false
 	}
 
 	if entry.SystemOne || entry.Wire == "systemone" {

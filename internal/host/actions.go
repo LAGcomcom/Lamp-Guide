@@ -20,13 +20,13 @@ func (c *Center) handleOpenPath(raw json.RawMessage) *Envelope {
 	}
 	target := strings.TrimSpace(expandEnv(args.Path))
 	if target == "" {
-		return fail(CodeBadPayload, "缺少 path")
+		return fail(CodeBadPayload, "Missing path")
 	}
 	if _, err := os.Stat(target); err != nil {
-		return fail(CodeIOError, "找不到这个位置："+target)
+		return fail(CodeIOError, "Can't find that location: "+target)
 	}
 	if err := OpenInShell(target); err != nil {
-		return fail(CodeIOError, "无法打开位置："+err.Error())
+		return fail(CodeIOError, "Couldn't open the location: "+err.Error())
 	}
 	return ok(map[string]any{"path": target})
 }
@@ -41,10 +41,10 @@ func (c *Center) handleOpenURL(raw json.RawMessage) *Envelope {
 	target := strings.TrimSpace(args.URL)
 	lower := strings.ToLower(target)
 	if !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://") {
-		return fail(CodeInvalidValue, "只接受 http 或 https 地址")
+		return fail(CodeInvalidValue, "Only http or https addresses are accepted")
 	}
 	if err := OpenURL(target); err != nil {
-		return fail(CodeIOError, "无法打开链接："+err.Error())
+		return fail(CodeIOError, "Couldn't open the link: "+err.Error())
 	}
 	return ok(map[string]any{"url": target})
 }
@@ -62,7 +62,7 @@ func (c *Center) handlePickSavePath(raw json.RawMessage) *Envelope {
 	}
 	prompt := strings.TrimSpace(args.Prompt)
 	if prompt == "" {
-		prompt = "保存文件"
+		prompt = "Save file"
 	}
 	name := strings.TrimSpace(args.Name)
 	if name == "" {
@@ -70,7 +70,7 @@ func (c *Center) handlePickSavePath(raw json.RawMessage) *Envelope {
 	}
 	path, canceled, err := PickSaveFile(prompt, name)
 	if err != nil {
-		return fail(CodeIOError, "无法打开保存对话框："+err.Error())
+		return fail(CodeIOError, "Couldn't open the save dialog: "+err.Error())
 	}
 	if canceled || path == "" {
 		return ok(map[string]any{"canceled": true})
@@ -89,11 +89,11 @@ func (c *Center) handlePickOpenPath(raw json.RawMessage) *Envelope {
 	}
 	prompt := strings.TrimSpace(args.Prompt)
 	if prompt == "" {
-		prompt = "打开文件"
+		prompt = "Open file"
 	}
 	path, canceled, err := PickFile(prompt, nil)
 	if err != nil {
-		return fail(CodeIOError, "无法打开文件对话框："+err.Error())
+		return fail(CodeIOError, "Couldn't open the file dialog: "+err.Error())
 	}
 	if canceled || path == "" {
 		return ok(map[string]any{"canceled": true})

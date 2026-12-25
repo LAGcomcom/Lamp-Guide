@@ -35,30 +35,30 @@ const M = {
 /* 面的顺序就是"先看什么"的顺序：服务 → 能力 → 来源 → 出口 → 接入 → 日志 → 配置。
    每一面在左侧菜单里是一个独立入口（shell.js 的 PAGES），页内不再有分面标签。 */
 export const FACES = [
-  { key: 'service', label: '服务' },
-  { key: 'models', label: '模型' },
+  { key: 'service', label: 'Service' },
+  { key: 'models', label: 'Models' },
   /* 聚合排在模型之后、供应商之前：它讲的是"同一个模型从哪一家的额度里发出去"，
      读的人刚看完模型清单，接着就想知道"这些模型在几处有、先烧谁"。 */
-  { key: 'aggregate', label: '聚合' },
+  { key: 'aggregate', label: 'Aggregate' },
   /* 渠道排在聚合之后：刚看完「同一个模型有几条退路」，下一个问题就是
      「那些退路的钥匙配齐了吗、缺的是哪一家」。 */
-  { key: 'channels', label: '渠道' },
+  { key: 'channels', label: 'Channels' },
   { key: 'opencode', label: 'OpenCode' },
-  { key: 'providers', label: '供应商' },
-  { key: 'network', label: '联网' },
+  { key: 'providers', label: 'Providers' },
+  { key: 'network', label: 'Network' },
   { key: 'agents', label: 'Agent' },
-  { key: 'logs', label: '日志' },
-  { key: 'settings', label: '设置' }
+  { key: 'logs', label: 'Logs' },
+  { key: 'settings', label: 'Settings' }
 ];
 
 /* 车道状态：中文与药丸色。颜色只表达状态，不抢行标题。 */
 const STATE_LABEL = {
-  available: '可用',
-  unknown: '未探测',
-  throttled: '暂时限流',
-  'region-blocked': '地区受限',
-  unavailable: '不可用',
-  custom: '自定义'
+  available: 'Available',
+  unknown: 'Not probed',
+  throttled: 'Rate limited',
+  'region-blocked': 'Region blocked',
+  unavailable: 'Unavailable',
+  custom: 'Custom'
 };
 
 const STATE_TONE = {
@@ -70,10 +70,10 @@ const STATE_TONE = {
   custom: 'mute'
 };
 
-const TASK_LABEL = { running: '运行中', done: '已完成', failed: '失败' };
+const TASK_LABEL = { running: 'Running', done: 'Completed', failed: 'Failed' };
 
 /* 公告的 level 是"这条有多要紧"，不是数据状态；三个词各对应一条色带。 */
-const LEVEL_LABEL = { info: '说明', warn: '注意', critical: '重要' };
+const LEVEL_LABEL = { info: 'Notes', warn: 'Note', critical: 'Important' };
 
 /* 七个日志类别，与 logx 的 Cat* 常量一一对应 */
 /* 七类日志各自说一件不同的事（谁在访问、上游、正文、路由、管理、探测、
@@ -89,44 +89,44 @@ const CAT_ICON = {
 };
 
 const LOG_CATS = [
-  { id: 'access', label: '访问' },
-  { id: 'upstream', label: '上游' },
-  { id: 'content', label: '内容' },
-  { id: 'routing', label: '路由' },
-  { id: 'admin', label: '管理' },
-  { id: 'probe', label: '探测' },
-  { id: 'lifecycle', label: '生命周期' }
+  { id: 'access', label: 'Access' },
+  { id: 'upstream', label: 'Upstream' },
+  { id: 'content', label: 'Content' },
+  { id: 'routing', label: 'Routing' },
+  { id: 'admin', label: 'Manage' },
+  { id: 'probe', label: 'Probe' },
+  { id: 'lifecycle', label: 'Lifecycle' }
 ];
 
 const PROXY_MODES = [
-  { label: '跟随环境变量', value: 'env' },
-  { label: '直连', value: 'direct' },
-  { label: '系统代理', value: 'system' },
-  { label: '自定义代理', value: 'custom' },
-  { label: '订阅轮换', value: 'rotate' }
+  { label: 'Follow environment variables', value: 'env' },
+  { label: 'Direct', value: 'direct' },
+  { label: 'System proxy', value: 'system' },
+  { label: 'Custom proxy', value: 'custom' },
+  { label: 'Subscription rotation', value: 'rotate' }
 ];
 
 const EFFORT_OPTIONS = [
-  { label: '轻度', value: 'light' },
-  { label: '均衡', value: 'balanced' },
-  { label: '深度', value: 'deep' }
+  { label: 'Light', value: 'light' },
+  { label: 'Balanced', value: 'balanced' },
+  { label: 'Deep', value: 'deep' }
 ];
 
 const ROUTING_OPTIONS = [
-  { label: '目录顺序', value: 'catalog' },
-  { label: '首字延迟优先', value: 'latency' }
+  { label: 'Catalog order', value: 'catalog' },
+  { label: 'Fastest first token first', value: 'latency' }
 ];
 
 const LOG_LEVEL_OPTIONS = [
-  { label: 'debug（全量）', value: 'debug' },
+  { label: 'debug (everything)', value: 'debug' },
   { label: 'info', value: 'info' },
   { label: 'warn', value: 'warn' },
   { label: 'error', value: 'error' }
 ];
 
 const PROTOCOL_OPTIONS = [
-  { label: 'OpenAI 兼容', value: 'openai' },
-  { label: 'Anthropic 兼容', value: 'anthropic' }
+  { label: 'OpenAI compatible', value: 'openai' },
+  { label: 'Anthropic compatible', value: 'anthropic' }
 ];
 
 /* ---------------------------------------------------------------- 小工具 */
@@ -351,7 +351,7 @@ export default function createPage(ctx, options) {
     try {
       const res = await ctx.call(method, payload);
       if (!res || typeof res !== 'object') {
-        return { ok: false, thrown: true, error: '后台没有返回内容' };
+        return { ok: false, thrown: true, error: 'The backend returned nothing' };
       }
       return res;
     } catch (err) {
@@ -376,7 +376,7 @@ export default function createPage(ctx, options) {
       });
     }
     if (!res || res.ok !== true) {
-      return { ok: false, error: (res && res.error) || '网关没有响应', code: res && res.code };
+      return { ok: false, error: (res && res.error) || 'The gateway isn\'t responding', code: res && res.code };
     }
     return { ok: true, data: res.data };
   }
@@ -385,7 +385,7 @@ export default function createPage(ctx, options) {
   async function write(path, payload, title) {
     const res = await gw(path, payload === undefined ? {} : payload);
     if (!res.ok) {
-      bad(title || '保存失败', res.error);
+      bad(title || 'Save failed', res.error);
       return false;
     }
     await load();
@@ -397,7 +397,7 @@ export default function createPage(ctx, options) {
   async function setSetting(key, value, title) {
     const patch = {};
     patch[key] = value;
-    return write('settings', patch, title || '设置未保存');
+    return write('settings', patch, title || 'Setting not saved');
   }
 
   async function load() {
@@ -426,7 +426,7 @@ export default function createPage(ctx, options) {
       ta.remove();
       ok(okTitle, '');
     } catch (err) {
-      bad('复制失败', String(err));
+      bad('Copy failed', String(err));
     }
   }
 
@@ -434,44 +434,44 @@ export default function createPage(ctx, options) {
     const p = String(path || '');
     if (!p) return;
     const res = await host(M.openPath, { path: p });
-    if (!res.ok) bad('无法打开', res.error || '');
+    if (!res.ok) bad('Couldn\'t open', res.error || '');
   }
 
   async function openUrlAt(url) {
     const s = String(url || '');
     if (!s) return;
     const res = await host(M.openUrl, { url: s });
-    if (!res.ok) bad('无法打开链接', res.error || '');
+    if (!res.ok) bad('Couldn\'t open the link', res.error || '');
   }
 
   async function exportRoute(route, suggested, title) {
     const picked = await host(M.pickSave, { prompt: title, name: suggested });
-    if (!picked.ok) { bad('无法选择保存位置', picked.error || ''); return; }
+    if (!picked.ok) { bad('Couldn\'t pick a save location', picked.error || ''); return; }
     const d = picked.data || {};
     if (d.canceled) return;
     const res = await gw(route, undefined, { saveTo: String(d.path || '') });
-    if (!res.ok) { bad(title + '失败', res.error); return; }
+    if (!res.ok) { bad(title + 'Failed', res.error); return; }
     const out = res.data || {};
-    ok(title + '完成', tail(out.path, 80) + '  ·  ' + asNumber(out.bytes, 0) + ' 字节');
+    ok(title + 'Done', tail(out.path, 80) + '  ·  ' + asNumber(out.bytes, 0) + ' bytes');
   }
 
   async function importRoute(title) {
     const picked = await host(M.pickOpen, { prompt: title });
-    if (!picked.ok) { bad('无法选择文件', picked.error || ''); return; }
+    if (!picked.ok) { bad('Couldn\'t pick a file', picked.error || ''); return; }
     const d = picked.data || {};
     if (d.canceled) return;
     const p = String(d.path || '');
     const name = p.split(/[\\/]/).pop();
-    const yes = await confirmDialog(title, '将用「' + name + '」覆盖网关当前配置。本机的端口与主 Key 会保留。');
+    const yes = await confirmDialog(title, 'will use "' + name + '" replaces the gateway\'s current config. This machine\'s port and primary key are kept.');
     if (!yes) return;
     const res = await gw('import', undefined, { loadFrom: p });
-    if (!res.ok) { bad(title + '失败', res.error); return; }
-    ok(title + '完成', name);
+    if (!res.ok) { bad(title + 'Failed', res.error); return; }
+    ok(title + 'Done', name);
     await load();
     render();
   }
 
-  function confirmDialog(title, message, primaryLabel = '继续') {
+  function confirmDialog(title, message, primaryLabel = 'Continue') {
     return new Promise((resolve) => {
       let settled = false;
       const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
@@ -480,12 +480,12 @@ export default function createPage(ctx, options) {
         content: h('div', { class: 'gw-hint', text: message }),
         primaryLabel,
         onPrimary: () => { finish(true); },
-        secondaryLabel: '取消',
+        secondaryLabel: 'Cancel',
         onSecondary: () => { finish(false); }
       });
       dlg.node.addEventListener('pointerdown', (e) => { if (e.target === dlg.node) finish(false); });
       dlg.open();
-      if (primaryLabel !== '继续') dlg.card.querySelector('button')?.focus({ preventScroll: true });
+      if (primaryLabel !== 'Continue') dlg.card.querySelector('button')?.focus({ preventScroll: true });
     });
   }
 
@@ -515,38 +515,38 @@ export default function createPage(ctx, options) {
   async function saveCheckins(patch) {
     if (!draft.checkins) return;
     const res = await gw('checkin/settings', { ...draft.checkins.settings, ...patch });
-    if (!res.ok) bad('签到设置未保存', res.error);
+    if (!res.ok) bad('Check-in settings not saved', res.error);
     await loadCheckins(); render();
   }
 
   async function runCheckins() {
     const res = await gw('checkin/run', {});
-    if (!res.ok) bad('签到未启动', res.error);
+    if (!res.ok) bad('Check-in not started', res.error);
     await loadCheckins(); render();
   }
 
   /* 登录形态的一句话说明。四种形态要用户做的事完全不同，
      写成同一句「请登录」会让「贴 Key」那 12 家的入口看起来像坏了。 */
   const LOGIN_KIND_LABEL = {
-    paste: '贴 Key',
-    'qoder-device': '浏览器授权',
-    device: '设备码',
-    pkce: '浏览器授权',
-    poll: '浏览器授权',
+    paste: 'Paste key',
+    'qoder-device': 'Browser authorization',
+    device: 'Device code',
+    pkce: 'Browser authorization',
+    poll: 'Browser authorization',
     /* cliflow 是官方 CLI 的两段式授权：动作与浏览器授权完全相同（开一个页面、
        回来等这里变绿），差别只在「令牌由本机铸、授权页由上游给」。 */
-    cliflow: '浏览器授权',
+    cliflow: 'Browser authorization',
     /* ticket 与 claw 都是华为系的两段式：动作同样是「开一个页面、回来等」，
        差别在票据由浏览器回本机 / 状态由云端登记。 */
-    ticket: '浏览器授权',
-    claw: '浏览器授权',
-    qr: '扫码'
+    ticket: 'Browser authorization',
+    claw: 'Browser authorization',
+    qr: 'Scan QR'
   };
 
   const TIER_LABEL = {
-    expiry: '按真实到期时刻排序',
-    never: '按永久额度参与',
-    none: '按永久额度参与（上游无额度端点）'
+    expiry: 'Sort by real expiry time',
+    never: 'Included on permanent quota',
+    none: 'Joins on permanent quota (upstream has no quota endpoint)'
   };
 
   /* 授权口仍走不通的几家：端点都在，卡在**本项目拿不到的那把密钥**上。
@@ -561,83 +561,83 @@ export default function createPage(ctx, options) {
        签名用的是随客户端分发的公开账号密钥）。唯一还剩一步的是「这个微信
        还没绑过讯飞手机号」——那时后端会把「差一次短信绑定」如实报出来，
        不会静默转圈。这里只留那一句出路。 */
-    loomy: '微信扫码已能完整换回会话；只有「这个微信还没绑讯飞手机号」时'
-      + '才需要先去 Loomy 客户端绑一次手机号（绑定后回来扫码即可）。',
+    loomy: 'WeChat QR already returns a full session; only when "this WeChat has no iFlytek phone bound"'
+      + 'you first need to bind a phone number in the Loomy client (then come back and scan).',
   };
   /* zcode 的授权口现在**通了**（init 要的是本机铸的 64 位 pollToken + provider:zai，
      两段式合同见 chprov 的 cliflow 实现）。但它仍是「抄一份也行」的渠道：
      授权页被墙、账号是别人的、设备标识没法自证时，从 ZCode 客户端里抄一份 jwt
      与 device_mid 比重新登录快。这一格是备用入口，不是坏掉的记录。 */
   const PASTE_FALLBACK_NOTE = {
-    zcode: '备用：从 ZCode 客户端（%USERPROFILE%\\.zcode\\v2\\credentials.json）里抄 zcodejwttoken，'
-      + '补上本机 deviceMid（telemetry-state.json 里的 deviceMid）。额度端点缺 x-device-mid 得 400 code 3001。'
+    zcode: 'Fallback: copy zcodejwttoken from the ZCode client (%USERPROFILE%\\.zcode\\v2\\credentials.json),'
+      + 'Add this machine\'s deviceMid (deviceMid in telemetry-state.json). The quota endpoint returns 400 code 3001 without x-device-mid.'
   };
   const hasUpstreamBlock = (id) => Object.prototype.hasOwnProperty.call(UPSTREAM_BLOCK_NOTE, id);
   const hasPasteFallback = (id) => Object.prototype.hasOwnProperty.call(PASTE_FALLBACK_NOTE, id);
   /* 这五家没有登记 PasteLabel（它们本来不该走贴 Key），这里给一句能抄的东西名。 */
   const channelTokenLabel = (id) => ({
-    zcode: 'ZCode token', codearts: '华为云 AK/SK', cline: 'Cline token',
-    loomy: 'Loomy session（也可从客户端抄一份）', raccoon: '小浣熊 token'
+    zcode: 'ZCode token', codearts: 'Huawei Cloud AK/SK', cline: 'Cline token',
+    loomy: 'Loomy session (you can also copy it from the client)', raccoon: 'Raccoon token'
   }[id] || 'token');
 
   /* 附加字段的人话名字与填写指引。用原始的 access_key_id / device_mid 当标签，
      用户得先去猜「这个要去哪抄」；而这一列的每一格都是必须去某个控制台找的东西，
      猜错一次就是一次 401，而 401 在面板上长得像「没额度」。 */
   const FIELD_LABEL = {
-	 refresh_token: 'Refresh Token（可选）',
-	 sso_session_id: '登录会话 ssoSessionId',
-	 token: '账号会话 Token（可选）',
-	 organization_code: '组织码（国际站必填）',
+	 refresh_token: 'Refresh token (optional)',
+	 sso_session_id: 'Sign-in session ssoSessionId',
+	 token: 'Account session token (optional)',
+	 organization_code: 'Organization code (required on the international site)',
     access_key_id: 'Access Key ID（AK）',
     secret_access_key: 'Secret Access Key（SK）',
-    security_token: 'STS 临时令牌（可选）',
+    security_token: 'STS temporary token (optional)',
     cookie: 'Cookie',
-    session: 'Session 值',
+    session: 'Session value',
     access_key: 'Access Key',
     secret_key: 'Secret Key',
-    device_mid: 'device_mid（设备标识）',
-    device_id: 'device_id（设备标识）',
+    device_mid: 'device_mid (device identifier)',
+    device_id: 'device_id (device identifier)',
     zai_access_token: 'zai access token',
-    project: '项目 / 工程 ID',
-    org: '组织标识',
-    uid: '用户 ID',
-    machine_id: '机器 ID',
-    account_id: '账号 ID',
-    product: '产品线'
+    project: 'Project ID',
+    org: 'Organization ID',
+    uid: 'User ID',
+    machine_id: 'Machine ID',
+    account_id: 'Account ID',
+    product: 'Product line'
   };
   const FIELD_HINT = {
-	 refresh_token: '填写后可在 Access Token 到期时自动续期；只保存在本机。',
-	 sso_session_id: 'AStudio 的登录会话，和模型 Bearer Token 分别填写；也可直接从本机插件导入。',
-	 token: 'AStudio 的账号会话 Token；未提供时使用 ssoSessionId。',
-	 organization_code: '从当前网页登录的组织读取；国际站先选中组织后再导入。',
-    access_key_id: '华为云「我的凭证 → 访问密钥」里那串 AK。',
-    secret_access_key: '与 AK 成对的 SK，只在这里贴一次。',
-    security_token: '只有临时凭证才要；长期 AK/SK 留空即可。',
-    cookie: '浏览器里这一家的整条 Cookie（含登录态字段）。',
-    session: '客户端请求头里的 session 值。',
-    access_key: '签名用的 Access Key。',
-    secret_key: '与 access_key 成对。',
-    device_mid: '这家客户端首次登录时铸的标识；换账号必须换它。',
-    device_id: '设备标识；同一账号保持同一个值。',
-    project: '云项目 / 工程 ID，额度端点按它查。',
-    org: '组织标识（企业 / 学校等）。'
+	 refresh_token: 'Filled in, it renews when the access token expires; stored on this machine only.',
+	 sso_session_id: 'AStudio\'s sign-in session is separate from the model bearer token; you can also import from a local plugin.',
+	 token: 'AStudio\'s account session token; ssoSessionId is used when absent.',
+	 organization_code: 'Read from the organization signed in on the current page; on the international site pick the org first, then import.',
+    access_key_id: 'The AK from Huawei Cloud "My Credentials → Access Keys".',
+    secret_access_key: 'The SK that pairs with the AK; paste it here only once.',
+    security_token: 'Only needed for temporary credentials; leave blank for long-lived AK/SK.',
+    cookie: 'The channel\'s full cookie from the browser, session fields included.',
+    session: 'The session value from the client\'s request headers.',
+    access_key: 'The access key used for signing.',
+    secret_key: 'Pairs with access_key.',
+    device_mid: 'Minted on the client\'s first sign-in; change it when you change accounts.',
+    device_id: 'Device identifier; keep the same value for one account.',
+    project: 'Cloud project ID; the quota endpoint looks it up.',
+    org: 'Organization identifier (company, school, etc.).'
   };
   const fieldLabel = (k) => FIELD_LABEL[k] || k;
   const fieldHint = (k) => FIELD_HINT[k] || '';
 
   /* 凭据来源的一句话：排查「这个账号为什么不会自动续期」第一眼看的就是它。 */
   const SOURCE_LABEL = {
-    paste: '手工贴入',
-    import: '本机导入',
-    device: '设备码授权',
-    pkce: '浏览器授权',
-    poll: '浏览器授权',
-    cliflow: '浏览器授权',
-    ticket: '浏览器授权',
-    claw: '浏览器授权',
-    qr: '扫码授权',
-    sms: '短信授权',
-    lane: '网关托管'
+    paste: 'Paste manually',
+    import: 'Import from this machine',
+    device: 'Device-code authorization',
+    pkce: 'Browser authorization',
+    poll: 'Browser authorization',
+    cliflow: 'Browser authorization',
+    ticket: 'Browser authorization',
+    claw: 'Browser authorization',
+    qr: 'QR authorization',
+    sms: 'SMS authorization',
+    lane: 'Gateway-managed'
   };
 
   /* 这一家的结论：它现在发不发得出请求，以及为什么。
@@ -653,22 +653,22 @@ export default function createPage(ctx, options) {
        只读 accountCount 会把「已托管登录」说成未接入。qoder 现在是凭据表里的
        真实账号，两个数本来就相等 —— 取大值对它没有副作用。 */
     const n = Math.max(asNumber(pick(c, 'accountCount', 0), 0), asNumber(pick(c, 'accounts', 0), 0));
-    if (!n) return { text: '未接入', tone: 'tone-mute' };
+    if (!n) return { text: 'Not connected', tone: 'tone-mute' };
     /* 有凭据 ≠ 发得出请求：27 家只登记了额度端点与登录形态，本项目没有它们的
        推理实现。先说这一档，否则下面那句「还剩 N 天」会让用户以为这一家已经在
        为他干活了。 */
-    if (!pick(c, 'routable', true)) return { text: '凭据可用 · 无推理接线', tone: 'tone-warn' };
-    if (pick(q, 'failed', false)) return { text: '这次读不到额度', tone: 'tone-warn' };
+    if (!pick(c, 'routable', true)) return { text: 'Credentials work · no inference wiring', tone: 'tone-warn' };
+    if (pick(q, 'failed', false)) return { text: 'Couldn\'t read the quota this time', tone: 'tone-warn' };
     if (pick(q, 'known', false)) {
       const ms = asNumber(pick(q, 'expiryMs', 0), 0);
       const left = ms - Date.now();
-      if (left <= 0) return { text: '额度已到期', tone: 'tone-bad' };
+      if (left <= 0) return { text: 'Quota expired', tone: 'tone-bad' };
       return { text: remainText(ms, false), tone: remainTone(ms, false) };
     }
     if (pick(q, 'never', false)) {
       return { text: remainText(0, true, pick(c, 'id', '')), tone: 'tone-mute' };
     }
-    return { text: '上游说这份额度不可用', tone: 'tone-warn' };
+    return { text: 'The upstream says this quota is unusable', tone: 'tone-warn' };
   }
 
   /* 一条账号的额度胶囊：口径与上面完全一致，只是喂进去的是一个只有一条账号的
@@ -678,7 +678,7 @@ export default function createPage(ctx, options) {
     /* 空对象 = 这一条**没读**（后端只在读到读数时才挂 quota）。它不能落到
        「上游说不可用」那一档：那是「上游明确拒绝」，与「还没探测」是两件事。 */
     const o = q || {};
-    if (!Object.keys(o).length) return toneTag('未读额度', 'tone-mute');
+    if (!Object.keys(o).length) return toneTag('Quota not read', 'tone-mute');
     const st = chanStatus({ id, accountCount: 1, quota: o });
     return toneTag(st.text, st.tone);
   }
@@ -690,8 +690,8 @@ export default function createPage(ctx, options) {
   function channelRow(c) {
     const id = String(pick(c, 'id', ''));
     if (id === 'opencode') return Card({ brand: 'opencode', title: 'OpenCode',
-      desc: '账号、匿名通道、独立代理和模型限流在专用页面管理。', width: 'full',
-      right: Button({ label: '管理 OpenCode', onClick: () => ctx.navigate('gw:opencode') }) });
+      desc: 'Accounts, anonymous channels, own proxies and model rate limits live on their own pages.', width: 'full',
+      right: Button({ label: 'Manage OpenCode', onClick: () => ctx.navigate('gw:opencode') }) });
     const spec = pick(c, 'spec', {}) || {};
     const login = pick(c, 'login', {}) || {};
     const quota = pick(c, 'quota', {}) || {};
@@ -730,18 +730,18 @@ export default function createPage(ctx, options) {
     const actions = h('div', { class: 'chan-actions' });
     if (kind === 'paste') {
       actions.append(Button({
-        label: accts.length ? '加一个 Key' : '贴 Key', variant: 'subtle',
+        label: accts.length ? 'Add a key' : 'Paste key', variant: 'subtle',
         onClick: () => promptToken(id, String(pick(login, 'pasteLabel', id)),
           String(pick(login, 'pasteHint', '')), extra, String(pick(c, 'name', id)), accts.length)
       }));
     } else if (single) {
       actions.append(Button({
-        label: loggedIn ? '重新登录' : '登录', variant: 'subtle',
+        label: loggedIn ? 'Sign in again' : 'Sign in', variant: 'subtle',
         onClick: () => startChannelLogin(id, String(pick(c, 'name', id)), true)
       }));
     } else {
       actions.append(Button({
-        label: accts.length ? '加一个账号' : '登录', variant: 'subtle',
+        label: accts.length ? 'Add an account' : 'Sign in', variant: 'subtle',
         onClick: () => startChannelLogin(id, String(pick(c, 'name', id)), false)
       }));
       /* 授权口被上游挡住的几家再挂一个「贴 Key」：它们的登录形态本身没有坏，
@@ -751,7 +751,7 @@ export default function createPage(ctx, options) {
       if (hasUpstreamBlock(id) || hasPasteFallback(id)) {
         const note = 'NOTICE:' + (hasUpstreamBlock(id) ? UPSTREAM_BLOCK_NOTE[id] : PASTE_FALLBACK_NOTE[id]);
         actions.append(Button({
-          label: '贴 Key', variant: 'subtle',
+          label: 'Paste key', variant: 'subtle',
           onClick: () => promptToken(id, channelTokenLabel(id),
             note, extra, String(pick(c, 'name', id)), accts.length)
         }));
@@ -765,11 +765,11 @@ export default function createPage(ctx, options) {
     const subParts = [
       String(pick(c, 'vendor', '')),
       LOGIN_KIND_LABEL[kind] || kind,
-      single ? '单账号' : '',
-      remainRaw ? '剩 ' + remainRaw : '',
-      missing.length ? '缺 ' + missing.map(fieldLabel).join(' / ') : '',
-      typeof c.catalogCount === 'number' && loggedIn ? c.catalogCount + ' 个已获取模型' : '',
-      c.catalogError ? '模型目录：' + c.catalogError : ''
+      single ? 'Single account' : '',
+      remainRaw ? 'left ' + remainRaw : '',
+      missing.length ? 'missing ' + missing.map(fieldLabel).join(' / ') : '',
+      typeof c.catalogCount === 'number' && loggedIn ? c.catalogCount + ' models fetched' : '',
+      c.catalogError ? 'Model catalog: ' + c.catalogError : ''
     ].filter(Boolean);
 
     const endpoint = [String(pick(spec, 'method', '')), String(pick(spec, 'baseUrl', '')),
@@ -782,9 +782,9 @@ export default function createPage(ctx, options) {
       h('div', { class: 'chan-head-main' },
         h('div', { class: 'agg-turn-name' },
           h('span', { text: String(pick(c, 'name', id)) }),
-          toneTag(isNativeChannel(id) && tier === 'never' ? '按余额参与 · 未提供精确到期' : (TIER_LABEL[tier] || tier), tier === 'expiry' ? 'tone-ok' : 'tone-mute'),
-          unit && unit !== '无' ? toneTag(unit, 'tone-mute') : null,
-          accts.length ? toneTag(accts.length + ' 个账号', 'tone-mute') : null),
+          toneTag(isNativeChannel(id) && tier === 'never' ? 'Joins on balance · no exact expiry given' : (TIER_LABEL[tier] || tier), tier === 'expiry' ? 'tone-ok' : 'tone-mute'),
+          unit && unit !== 'None' ? toneTag(unit, 'tone-mute') : null,
+          accts.length ? toneTag(accts.length + ' accounts', 'tone-mute') : null),
         h('div', { class: 'agg-turn-sub', text: subParts.join('  ·  ') }),
         endpoint ? h('div', { class: 'agg-turn-sub mono chan-endpoint', text: endpoint }) : null),
       h('div', { class: 'chan-head-right' },
@@ -793,7 +793,7 @@ export default function createPage(ctx, options) {
            「退出整家」是同一件事，摆两个按钮只会让人多点一次确认。 */
         accts.length > 1 || (!accts.length && loggedIn)
           ? Button({
-            label: accts.length > 1 ? '退出全部' : '退出', variant: 'subtle',
+            label: accts.length > 1 ? 'Sign out all' : 'Sign out', variant: 'subtle',
             onClick: () => logoutChannel(id, String(pick(c, 'name', id)))
           })
           : null,
@@ -814,10 +814,10 @@ export default function createPage(ctx, options) {
         /* 这一行现在只在 workbuddy 上出现。qoder 的凭据已经进了凭据表（内置
            登录），所以它的清单里是真实的一行，不再走这条「托管」文案 —— 那条
            文案读起来像「这个号不归这里管」，而它其实归这里管。 */
-        h('span', { class: 'chan-acc-name', text: '已连接本机转发服务' }),
+        h('span', { class: 'chan-acc-name', text: 'Connected to the local relay' }),
         h('span', { class: 'chan-acc-meta', text: loggedIn
-          ? '登录状态由本机服务提供；退出后停止在网关中使用。'
-          : '同一家可以接多个账号，额度按账号分别计算。' })));
+          ? 'The session comes from the local service; signing out stops its use in the gateway.'
+          : 'One channel can hold several accounts; quota counts per account.' })));
     }
     for (const [index, a] of accts.entries()) {
       const key = String(pick(a, 'key', ''));
@@ -825,7 +825,7 @@ export default function createPage(ctx, options) {
       const nickname = String(pick(a, 'nickname', '')).trim();
       const label = String(pick(a, 'label', '')).trim();
       const accountName = nickname || (label && label !== accountID && !key.endsWith(':' + label)
-        ? label : '账号 ' + (index + 1));
+        ? label : 'Account ' + (index + 1));
       const identity = accountID || key.replace(/^[^:]+:/, '');
       const shortIdentity = identity.length > 24 ? identity.slice(0, 10) + '…' + identity.slice(-8) : identity;
       const aq = pick(a, 'quota', {}) || {};
@@ -842,8 +842,8 @@ export default function createPage(ctx, options) {
             .map(String).indexOf(k) >= 0 && amiss.indexOf(k) >= 0));
       const meta = [
         SOURCE_LABEL[String(pick(a, 'source', ''))] || String(pick(a, 'source', '')),
-        created ? '接入于 ' + stamp(created) : '',
-        onlyThis ? '缺 ' + amiss.map(fieldLabel).join(' / ') : ''
+        created ? 'connected at ' + stamp(created) : '',
+        onlyThis ? 'missing ' + amiss.map(fieldLabel).join(' / ') : ''
       ].filter(Boolean).join('  ·  ');
 
       /* 圆点跟着这一份的额度走，不是一个恒绿的点：一个号已到期、另一个号还能
@@ -856,16 +856,16 @@ export default function createPage(ctx, options) {
          窄窗里要一起折到名字下面，而不是各自落到不同的格子里。
          分开摆时，退出按钮会掉到第一列那 8px 的圆点格里。 */
       const logout = Button({
-        label: '退出', variant: 'subtle',
+        label: 'Sign out', variant: 'subtle',
         onClick: () => logoutChannel(id, String(pick(c, 'name', id)), key, accountName)
       });
       logout.classList.add('chan-logout');
-      logout.setAttribute('aria-label', '退出账号：' + accountName);
+      logout.setAttribute('aria-label', 'Sign out: ' + accountName);
       const row = h('div', { class: 'chan-acc' },
         h('span', { class: 'chan-acc-dot ' + dotTone, 'aria-hidden': 'true' }),
         h('div', { class: 'chan-acc-main' },
           h('div', { class: 'chan-acc-name', text: accountName }),
-          identity ? h('div', { class: 'chan-acc-id', text: (accountID ? '账号 ID：' : '凭据标识：') + shortIdentity,
+          identity ? h('div', { class: 'chan-acc-id', text: (accountID ? 'Account ID: ' : 'Credential label: ') + shortIdentity,
             title: identity }) : null,
           h('div', { class: 'chan-acc-meta', text: meta })),
         h('div', { class: 'chan-acc-side' },
@@ -882,9 +882,9 @@ export default function createPage(ctx, options) {
        实际是「凭据不全」。这一句只在有账号却缺字段时出现，不挂在每一行。 */
     if (missing.length && accts.length) {
       card.append(h('div', { class: 'chan-warn', text:
-        (kind === 'paste' ? '贴 Key 时还要带上 ' : '这一家的凭据还要带上 ')
+        (kind === 'paste' ? 'When pasting the key, also include ' : 'This channel\'s credentials also need ')
         + missing.map(fieldLabel).join(' / ')
-        + '，否则额度端点会 401（读数上看起来像「没额度」）。' }));
+        + ', otherwise the quota endpoint returns 401 (which reads like "no quota").' }));
     }
     return card;
   }
@@ -901,8 +901,8 @@ export default function createPage(ctx, options) {
        等于告诉用户这里本来有一条他不认识的凭据。 */
     if (chanName && existing > 0) {
       box.append(h('div', { class: 'chan-form-lead', text:
-        '「' + chanName + '」已经有 ' + existing + ' 个账号：这里贴进来的是新增一份，'
-        + '旧账号会继续保留，额度按账号分别显示。' }));
+        '「' + chanName + '" already has  ' + existing + ' accounts: what you paste here is an additional one,'
+        + 'Existing accounts stay; quota is shown per account.' }));
     } else if (hint && hint.indexOf('NOTICE:') >= 0) {
       /* 这一家的授权口被上游挡着（客户端 id 被撤销 / 端点没了 / 缺必填参数），
          面板仍要给出**能走通的那条路**：从官方客户端里抄一份现成的凭据。
@@ -912,12 +912,12 @@ export default function createPage(ctx, options) {
       /* 家名已经在标题上，这里不再重复：同一句名字写三遍，对话框第一屏就只剩
          一个名字，读不出「这一步要做什么」。 */
       box.append(h('div', { class: 'chan-form-lead', text:
-        '这一家还没有账号。贴进来的是第一个号；之后再贴一份就是第二个号，'
-        + '账号保存后可分别查看额度与状态。' }));
+        'This channel has no accounts yet. What you paste is the first; paste again for a second,'
+        + 'Each account\'s quota and status can be viewed after saving.' }));
     }
     const tokenInput = h('input', {
       class: 'text-box', type: 'password', autocomplete: 'off', spellcheck: 'false',
-      placeholder: '粘贴 ' + (label || 'token')
+      placeholder: 'Paste ' + (label || 'token')
     });
     box.append(h('div', { class: 'chan-field' },
       h('span', { class: 'chan-field-label', text: label || 'token' }), tokenInput));
@@ -942,11 +942,11 @@ export default function createPage(ctx, options) {
        用户分不出该退哪一个。留一格让他自己命名，比事后猜要省事。 */
     const nickInput = h('input', {
       class: 'text-box', type: 'text', autocomplete: 'off',
-      placeholder: '给这个账号起个名字（可留空）'
+      placeholder: 'Name this account (optional)'
     });
     box.append(h('div', { class: 'chan-field' },
-      h('span', { class: 'chan-field-label', text: '账号名字' }), nickInput,
-      h('span', { class: 'chan-field-hint', text: '用来在清单里区分同一家的几个号，只在本地显示。' })));
+      h('span', { class: 'chan-field-label', text: 'Account name' }), nickInput,
+      h('span', { class: 'chan-field-hint', text: 'Tells one account from another in the list; shown locally only.' })));
     /* 那句 NOTICE 已经在顶部当正文读过一遍了，这里不再重复第二遍：
        同一句话在对话框里出现两次，读起来像两件不同的事。 */
     if (hint && hint.indexOf('NOTICE:') < 0) box.append(h('div', { class: 'chan-form-hint', text: hint }));
@@ -954,10 +954,10 @@ export default function createPage(ctx, options) {
     const dlg = Dialog({
       /* 标题写「哪一家」，字段标签写「抄什么」：两者写同一句时，那个框里会出现
          两行一样的「Qoder token」，用户会以为有两处要填。 */
-      title: chanName ? ('贴 Key · ' + chanName) : (label || '粘贴凭据'),
+      title: chanName ? ('Paste key · ' + chanName) : (label || 'Paste credentials'),
       content: box,
-      secondaryLabel: '取消',
-      primaryLabel: '保存并读额度',
+      secondaryLabel: 'Cancel',
+      primaryLabel: 'Save and read quota',
       onPrimary: async () => {
         /* 空值不许提交：贴 Key 这一形态里，token 空着却带着附加字段（例如只填了
            cookie）也会被后端收下，存进去的是一份永远 401 的凭据 —— 面板上它算
@@ -965,7 +965,7 @@ export default function createPage(ctx, options) {
         const token = tokenInput.value.trim();
         const falt = extraKeys.filter((k) => !extras[k].value.trim());
         if (!token && falt.length === extraKeys.length) {
-          bad('还没填任何凭据', '至少要填「' + (label || 'token') + '」。');
+          bad('No credentials yet', 'At least fill in "' + (label || 'token') + '」。');
           return false;
         }
         const body = { id, token };
@@ -978,22 +978,22 @@ export default function createPage(ctx, options) {
         }
         if (Object.keys(ex).length) body.extra = ex;
         const res = await gw('channel/token', body);
-        if (!res.ok) { bad('凭据未保存', res.error); return false; }
+        if (!res.ok) { bad('Credentials not saved', res.error); return false; }
         await loadChannels();
         render();
         const q = pick(res.data || {}, 'quota', {}) || {};
         const added = !!pick(res.data || {}, 'added', false);
         const n = asNumber(pick(res.data || {}, 'accountCount', 0), 0);
         if (pick(q, 'failed', false)) {
-          bad('凭据已保存，但这次读不到额度', cleanDetail(String(pick(q, 'detail', ''))));
+          bad('Credentials saved, but the quota couldn\'t be read this time', cleanDetail(String(pick(q, 'detail', ''))));
         } else {
           /* 「新增」与「更新」要分开说：用户若以为点了「加一个 Key」而实际覆盖
              了原来那条，他会以为旧账号还在轮换。 */
-          ok(added ? '已新增一个账号' : '已更新这个账号的凭据',
-            (n ? '这一家现在有 ' + n + ' 个账号  ·  ' : '')
+          ok(added ? 'Added a new account' : 'Updated this account\'s credentials',
+            (n ? 'This channel now has ' + n + ' accounts  ·  ' : '')
             + (pick(q, 'known', false)
-              ? '这一份 ' + remainText(asNumber(pick(q, 'expiryMs', 0), 0), false)
-              : (pick(q, 'never', false) ? (isNativeChannel(id) ? '余额可用，上游未提供精确到期时间。' : '这一份按永久额度参与轮换。') : '额度读数未提供。')));
+              ? 'This one ' + remainText(asNumber(pick(q, 'expiryMs', 0), 0), false)
+              : (pick(q, 'never', false) ? (isNativeChannel(id) ? 'The balance works; the upstream gave no exact expiry.' : 'This one joins rotation on permanent quota.') : 'No quota reading was provided.')));
         }
         alive = false;
         return true;
@@ -1011,8 +1011,8 @@ export default function createPage(ctx, options) {
        「无法开始登录」放在整页顶上时，用户看不出是哪一家，也看不出是
        「这一家还没接」还是「上游这次拒了」——两者要做的事完全不同。 */
     if (!res.ok) {
-      bad('「' + (chanName || id) + '」没能开始登录',
-        cleanDetail(res.error) || '上游没有回话。');
+      bad('「' + (chanName || id) + '" couldn\'t start signing in',
+        cleanDetail(res.error) || 'The upstream didn\'t answer.');
       return;
     }
     const sess = pick(res.data || {}, 'session', {}) || {};
@@ -1022,7 +1022,7 @@ export default function createPage(ctx, options) {
     const qr = String(pick(sess, 'qrImage', ''));
     const detail = String(pick(sess, 'detail', ''));
     if (!openUrl && !qr && !userCode) {
-      bad('上游没有给出授权入口', detail || '描述表里只有贴 Key 这一条路径');
+      bad('The upstream gave no authorization entry point', detail || 'The description only offers the paste-key path');
       return;
     }
     const box = h('div', { class: 'chan-form' });
@@ -1030,45 +1030,45 @@ export default function createPage(ctx, options) {
        设备码要抄一段码、浏览器授权要开一个页、扫码要拿手机、短信要收验证码。
        只写「请登录」会让其中三种看起来像卡住了。 */
     const KIND_STEP = {
-      device: '1. 点「打开授权页面」；2. 把下面的码填进去；3. 回来等这里变绿。',
-      pkce: '1. 点「打开授权页面」；2. 在浏览器里登录并同意；3. 回来等这里变绿。',
-      poll: '1. 点「打开授权页面」；2. 在浏览器里登录并同意；3. 回来等这里变绿。',
-      cliflow: '1. 点「打开授权页面」；2. 在浏览器里登录并同意；3. 回来等这里变绿。',
-      ticket: '1. 点「打开授权页面」；2. 在浏览器里登录；3. 回来后这里自动换回凭据，等它变绿。',
-      claw: '1. 点「打开授权页面」；2. 在浏览器里登录并同意；3. 回来等这里变绿。',
+      device: '1. Click "Open authorization page"; 2. Enter the code below; 3. Come back and wait for this to turn green.',
+      pkce: '1. Click "Open authorization page"; 2. Sign in and approve in the browser; 3. Come back and wait for this to turn green.',
+      poll: '1. Click "Open authorization page"; 2. Sign in and approve in the browser; 3. Come back and wait for this to turn green.',
+      cliflow: '1. Click "Open authorization page"; 2. Sign in and approve in the browser; 3. Come back and wait for this to turn green.',
+      ticket: '1. Click "Open authorization page"; 2. Sign in in the browser; 3. Come back, the credentials are exchanged here; wait for green.',
+      claw: '1. Click "Open authorization page"; 2. Sign in and approve in the browser; 3. Come back and wait for this to turn green.',
       /* Qoder 的设备授权：授权页是它自己的登录页，没有码要抄，也不用手机扫码。
          它与 poll 的区别只在等待那一档（上游回 404 = 还在等），但用户看到的动作
          完全相同，所以这一句照写「打开→登录→回来等」。 */
-      'qoder-device': '1. 点「打开授权页面」；2. 在浏览器里登录 Qoder 并确认；3. 回来等这里变绿。',
-      qr: '1. 用这一家的手机客户端扫下面的码；2. 手机上确认；3. 回来等这里变绿。'
+      'qoder-device': '1. Click "Open authorization page"; 2. Sign in to Qoder in the browser and confirm; 3. Come back and wait for green.',
+      qr: '1. Scan the code below with the channel\'s phone app; 2. Confirm on the phone; 3. Come back and wait for this to turn green.'
     };
     box.append(h('div', { class: 'chan-form-lead', text:
-      KIND_STEP[kind] || '按下面的提示在浏览器里完成授权；成功后这一家的账号会自动出现在清单里。' }));
+      KIND_STEP[kind] || 'Authorize in the browser as described below; on success the channel\'s account appears in the list.' }));
     if (single) {
       /* 「只有一份」的理由要说准：qoder 那一份是**转发层**只认一份凭据，不是
          「由别的程序托管」。写错了会让用户以为凭据不在网关里，从而去别处找。 */
       box.append(h('div', { class: 'chan-form-hint', text:
-        '这一家的请求只走本机那一条转发路径，因此只保留一份登录态：重新登录会替换现有那份。' }));
+        'This channel\'s requests all use one local relay path, so only one session is kept: signing in again replaces it.' }));
     }
-    if (qr) box.append(h('img', { class: 'chan-qr', src: qr, alt: '扫码登录' }));
+    if (qr) box.append(h('img', { class: 'chan-qr', src: qr, alt: 'Scan to sign in' }));
     if (userCode) {
-      box.append(h('div', { class: 'chan-field-label', text: '把这段码填进授权页面' }));
+      box.append(h('div', { class: 'chan-field-label', text: 'Enter this code on the authorization page' }));
       box.append(h('div', { class: 'chan-code mono', text: userCode }));
     }
     if (openUrl) {
-      box.append(h('div', { class: 'chan-field-label', text: '授权页面' }));
+      box.append(h('div', { class: 'chan-field-label', text: 'Authorization page' }));
       box.append(h('div', { class: 'chan-url mono', text: openUrl }));
     }
     if (detail) box.append(h('div', { class: 'chan-form-hint', text: detail }));
     const statusLine = h('div', { class: 'chan-status-line', text:
-      '正在等待上游确认…这一行会在成功后自己变成「已登录」。' });
+      'Waiting for the upstream to confirm… this line turns into "Signed in" when it works.' });
     box.append(statusLine);
     let polling = true;
     const dlg = Dialog({
-      title: '登录 · ' + (chanName || id),
+      title: 'Signed in · ' + (chanName || id),
       content: box,
-      secondaryLabel: '取消',
-      primaryLabel: openUrl ? '打开授权页面' : '我已确认',
+      secondaryLabel: 'Cancel',
+      primaryLabel: openUrl ? 'Open authorization page' : 'I\'ve confirmed',
       onPrimary: () => {
         if (openUrl) {
           /* ⚠️ 这里过去调 window.__zenOpenUrl，而这个全局**从未被注入**过
@@ -1091,14 +1091,14 @@ export default function createPage(ctx, options) {
       if (!polling) return;
       if (Date.now() > deadline) {
         polling = false;
-        statusLine.textContent = '登录已超时，关掉窗口重新开始。';
+        statusLine.textContent = 'Sign-in timed out. Close the window and start again.';
         return;
       }
       const res2 = await gw('channel/poll?id=' + encodeURIComponent(id));
       if (!polling) return;
       if (!res2.ok) {
         polling = false;
-        statusLine.textContent = '登录失败：' + res2.error;
+        statusLine.textContent = 'Sign-in failed: ' + res2.error;
         return;
       }
       const st = String(pick(res2.data || {}, 'state', ''));
@@ -1108,14 +1108,14 @@ export default function createPage(ctx, options) {
       }
       if (st !== 'ok') {
         polling = false;
-        statusLine.textContent = '上游说这一步没法继续（' + st + '），关掉窗口重开一次。';
+        statusLine.textContent = 'The upstream says it can\'t continue (' + st + '). Close the window and open it again.';
         return;
       }
       polling = false;
       dlg.close();
       await loadChannels();
       render();
-      ok('登录成功', (chanName || id) + ' 的账号已保存，可在账号清单中查看状态。');
+      ok('Signed in', (chanName || id) + ' \'s account is saved; check its status in the account list.');
     };
     setTimeout(tick, interval);
   }
@@ -1126,17 +1126,17 @@ export default function createPage(ctx, options) {
   async function logoutChannel(id, name, key, accLabel) {
     const all = !key;
     const msg = all
-      ? '将清除「' + name + '」的全部凭据，网关将停止使用这些账号。'
-      : '将退出「' + name + '」里的账号「' + accLabel + '」，其余账号不受影响。';
-    const yes = await confirmDialog(all ? '退出全部账号' : '退出这个账号', msg, all ? '退出全部' : '退出账号');
+      ? 'Will clear "' + name + '". The gateway will stop using these accounts.'
+      : 'Will sign out "' + name + '" account "' + accLabel + '"; the other accounts aren\'t affected.';
+    const yes = await confirmDialog(all ? 'Sign out all accounts' : 'Sign out this account', msg, all ? 'Sign out all' : 'Sign out account');
     if (!yes) return;
     const res = await gw('channel/logout', all ? { id } : { id, key });
-    if (!res.ok) { bad('退出失败', res.error); return; }
+    if (!res.ok) { bad('Sign-out failed', res.error); return; }
     await loadChannels();
     render();
     const left = asNumber(pick(res.data || {}, 'remaining', 0), 0);
-    ok(all ? '已退出整家' : '已退出这个账号',
-      all ? name : (left ? '这一家还剩 ' + left + ' 个账号。' : '这一家已经没有账号了。'));
+    ok(all ? 'Signed out of the channel' : 'Signed out of this account',
+      all ? name : (left ? 'This channel still has ' + left + ' accounts.' : 'This channel has no accounts left.'));
   }
 
   /* 渠道账号面：29 家的入口。
@@ -1147,7 +1147,7 @@ export default function createPage(ctx, options) {
      部分成功说成成功，而用户会以为「其余那几家也已经好了」。 */
   async function importChannels() {
     const res = await gw('channel/import', {});
-    if (!res.ok) { bad('导入失败', res.error); return; }
+    if (!res.ok) { bad('Import failed', res.error); return; }
     const out = res.data || {};
     const rr = pick(out, 'result', {}) || {};
     const got = asNumber(pick(out, 'imported', 0), 0);
@@ -1157,24 +1157,24 @@ export default function createPage(ctx, options) {
     const names = Object.keys(skipped).filter((k) => {
       /* 「同一渠道的其他账号」那一类不是失败：那一条本来就该被合并。
          把它们混进跳过列表会让一次完整的导入看起来像丢了东西。 */
-      return String(skipped[k]).indexOf('合并') < 0 && String(skipped[k]).indexOf('覆盖') < 0;
+      return String(skipped[k]).indexOf('Merge') < 0 && String(skipped[k]).indexOf('Replace') < 0;
     });
     await loadChannels();
     render();
     if (!got) {
-      bad('没有可导入的凭据', names.length
+      bad('No credentials to import', names.length
         ? names.slice(0, 4).map((k) => k + '（' + String(skipped[k]) + '）').join('；')
-        : (String(pick(rr, 'note', '')) || '本机没有参考插件的凭据库。'));
+        : (String(pick(rr, 'note', '')) || 'This machine has no credential store from the reference plugin.'));
       return;
     }
     /* 家数与账号数分开念：同一家的第二个号也进来了，只说「导入 3 家」会让
        用户以为那 5 个号里只进来了 3 个。 */
-    ok('导入 ' + got + ' 家 · ' + accounts + ' 个账号', names.length
-      ? '没搬过来 ' + names.length + ' 项：' + names.slice(0, 4).map(
+    ok('Import ' + got + ' channels · ' + accounts + ' accounts', names.length
+      ? 'didn\'t come over ' + names.length + ' items: ' + names.slice(0, 4).map(
         (k) => k + '（' + String(skipped[k]) + '）').join('；')
-        + (names.length > 4 ? '；其余 ' + (names.length - 4) + ' 项同理' : '')
-      : (read ? '读到 ' + read + ' 条，' : '')
-        + '同一家的多个账号都按账号分开导入。');
+        + (names.length > 4 ? '; the rest ' + (names.length - 4) + ' items likewise' : '')
+      : (read ? 'read ' + read + ' items, ' : '')
+        + 'Multiple accounts on one channel import separately.');
   }
 
   function buildChannelFace() {
@@ -1182,17 +1182,17 @@ export default function createPage(ctx, options) {
     if (!data) {
       return h('div', { class: 'page-body', style: 'gap:32px' },
         Group({
-          title: '渠道账号',
-          desc: '29 家渠道的登录入口与额度读数。同一家在这里登录之后，聚合面就会把它排进轮换。'
+          title: 'Channel accounts',
+          desc: 'Sign-in and quota readings for 29 channels. Once a channel is signed in here, the Aggregate page puts it into rotation.'
         }).node,
         Card({
           icon: 'key',
           width: 'full',
-          title: draft.channelsError ? '读不到渠道状态' : '正在读取渠道状态',
+          title: draft.channelsError ? 'Couldn\'t read channel status' : 'Reading channel status',
           desc: draft.channelsError
-            ? draft.channelsError + '  ·  这一面要等网关把 channel/state 路由挂上。'
-            : '逐家读一次额度，读完就有了。',
-          right: Button({ label: '重试', variant: 'standard', onClick: async () => { await loadChannels(); render(); } })
+            ? draft.channelsError + '  ·  This page waits for the gateway to mount the channel/state route.'
+            : 'Read each channel\'s quota once and it will show up.',
+          right: Button({ label: 'Retry', variant: 'standard', onClick: async () => { await loadChannels(); render(); } })
         }));
     }
     const list = (Array.isArray(pick(data, 'channels', [])) ? pick(data, 'channels', []) : [])
@@ -1213,24 +1213,24 @@ export default function createPage(ctx, options) {
     const pages = [];
 
     const top = Group({
-      title: '渠道账号',
-      desc: '凭据只从你自己的动作来：贴 Key 或走这一家的授权流程。本项目不读任何客户端缓存。'
+      title: 'Channel accounts',
+      desc: 'Credentials come only from your own actions: pasting a key or the channel\'s authorization flow. This project reads no client caches.'
     });
     const counts = [
-      asNumber(pick(totals, 'channels', 0), 0) + ' 家渠道',
+      asNumber(pick(totals, 'channels', 0), 0) + ' channels',
       /* 「凭据账号」而不是「账号」：workbuddy 的号由 lane 托管，不在凭据表里。
          写成「账号」时，页头会说「0 个账号」而同屏又写「1 家已登录」，
          读的人会先怀疑数据，而它只是两个不同的计数口径。 */
-      asNumber(pick(totals, 'accounts', 0), 0) + ' 个已存凭据',
-      asNumber(pick(totals, 'loggedIn', 0), 0) + ' 家已登录',
-      asNumber(pick(totals, 'withQuota', 0), 0) + ' 家读到额度',
-      asNumber(pick(totals, 'expiringSoon', 0), 0) + ' 家三天内作废'
+      asNumber(pick(totals, 'accounts', 0), 0) + ' stored credentials',
+      asNumber(pick(totals, 'loggedIn', 0), 0) + ' channels signed in',
+      asNumber(pick(totals, 'withQuota', 0), 0) + ' channels reported quota',
+      asNumber(pick(totals, 'expiringSoon', 0), 0) + ' channels expire within three days'
     ];
     /* 供应商数与渠道数分开报：两个数是两件事，合成一句会让"我接了 4 家、
        这里只写 3"读起来像丢了一家。 */
     const provRows = Array.isArray(pick(data, 'providers', [])) ? pick(data, 'providers', []) : [];
     if (provRows.length) {
-      counts.push(provRows.length + ' 家供应商（' + asNumber(pick(totals, 'shared', 0), 0) + ' 家有同名渠道）');
+      counts.push(provRows.length + ' providers (' + asNumber(pick(totals, 'shared', 0), 0) + ' channels share this name)');
     }
     const sumRow = h('div', { class: 'agg-sum' });
     counts.forEach((t) => sumRow.append(h('span', { class: 'agg-sum-item', text: t })));
@@ -1241,9 +1241,9 @@ export default function createPage(ctx, options) {
     top.body.append(Card({
       icon: 'key',
       width: 'full',
-      title: '从本机插件导入已登录的渠道',
-      desc: '凭据只读一次、不回写那些文件；本机已有凭据的渠道保留现有的。',
-      right: Button({ label: '导入', variant: 'subtle', onClick: importChannels })
+      title: 'Import signed-in channels from a local plugin',
+      desc: 'Credentials are read once and never written back to those files; channels that already have credentials keep them.',
+      right: Button({ label: 'Import', variant: 'subtle', onClick: importChannels })
     }));
 
     /* 供应商 vs 渠道：这一面是「谁有登录入口」，供应商面是「谁有自己的端点」。
@@ -1259,15 +1259,15 @@ export default function createPage(ctx, options) {
         h('span', { class: 'card-brand', 'aria-hidden': 'true' }, icon('profile')),
         h('div', { class: 'chan-head-main' },
           h('div', { class: 'agg-turn-name' },
-            h('span', { text: '已接入的供应商与本面的关系' }),
-            toneTag(provRows.length + ' 家供应商', 'tone-mute'),
-            toneTag(solo.length ? solo.length + ' 家仅直连' : '全部同名', solo.length ? 'tone-warn' : 'tone-ok')),
+            h('span', { text: 'How connected providers relate to this page' }),
+            toneTag(provRows.length + ' providers', 'tone-mute'),
+            toneTag(solo.length ? solo.length + ' providers are direct-only' : 'all share a name', solo.length ? 'tone-warn' : 'tone-ok')),
           h('div', { class: 'agg-turn-sub', text
-            : '供应商是你自己填的端点（直连、只要 Key），渠道是那张 30 家的清单（要登录、有额度、参与轮换）。'
-              + '两者只在 id 同名时重叠 —— 所以「接了 4 家、这里只看到 3 家」不是漏显示。' })),
+            : 'Providers are endpoints you enter yourself (direct, key only); channels are the 30-odd list that need sign-in, carry quota and join rotation.'
+              + 'The two overlap only when ids match, so "4 connected, 3 shown here" isn\'t a display bug.' })),
         h('div', { class: 'chan-head-right' },
           Button({
-            label: '去供应商面', variant: 'subtle',
+            label: 'Go to Providers', variant: 'subtle',
             onClick: () => { if (ctx.navigate) ctx.navigate('gw:providers'); }
           }))));
       const rows = h('div', { class: 'chan-accs' });
@@ -1278,10 +1278,10 @@ export default function createPage(ctx, options) {
           h('div', { class: 'chan-acc-main' },
             h('div', { class: 'chan-acc-name', text: String(pick(x, 'name', '')) || String(pick(x, 'id', '')) }),
             h('div', { class: 'chan-acc-meta', text: String(pick(x, 'id', ''))
-              + '  ·  ' + asNumber(pick(x, 'models', 0), 0) + ' 个模型'
-              + '  ·  ' + (pick(x, 'hasKey', false) ? '已填 Key' : '未填 Key') })),
+              + '  ·  ' + asNumber(pick(x, 'models', 0), 0) + ' models'
+              + '  ·  ' + (pick(x, 'hasKey', false) ? 'Key set' : 'No key') })),
           h('div', { class: 'chan-acc-side' },
-            toneTag(isCh ? '同名渠道：' + String(pick(x, 'channelName', '')) : '仅直连，不在渠道表里',
+            toneTag(isCh ? 'Same-named channels: ' + String(pick(x, 'channelName', '')) : 'Direct only, not in the channel list',
               isCh ? 'tone-ok' : 'tone-mute'))));
       }
       card.append(rows);
@@ -1297,12 +1297,12 @@ export default function createPage(ctx, options) {
        各出现一次 —— 用户数不出「到底有几家没配」。 */
     const groups = [
       {
-        key: 'ready', title: '已接入',
-        desc: '账号已保存，可在这里查看登录与额度状态。可用的模型与备用顺序请在「聚合」页查看。'
+        key: 'ready', title: 'Connected',
+        desc: 'The account is saved; check sign-in and quota here. For usable models and fallback order, see the Aggregate page.'
       },
       {
-        key: 'todo', title: '待接入',
-        desc: '还没有凭据。点卡片右上角的按钮，按这一家的形态接入（贴 Key / 设备码 / 浏览器授权 / 扫码）。'
+        key: 'todo', title: 'Pending',
+        desc: 'No credentials yet. Use the button at the card\'s top right to connect the way this channel works (paste key / device code / browser authorization / QR).'
       }
     ];
     const isReady = (c) => {
@@ -1317,8 +1317,8 @@ export default function createPage(ctx, options) {
          怀疑整页的数据。它在卡片的清单里自己有一句「账号由 lane 托管」。 */
       const accounts = rows.reduce((n, c) => n + asNumber(pick(c, 'accountCount', 0), 0), 0);
       const box = Group({
-        title: g.title + '（' + rows.length + ' 家'
-          + (g.key === 'ready' && accounts ? ' · ' + accounts + ' 个账号' : '') + '）',
+        title: g.title + '（' + rows.length + ' channels'
+          + (g.key === 'ready' && accounts ? ' · ' + accounts + ' accounts' : '') + '）',
         desc: g.desc
       });
       for (const c of rows) box.body.append(channelRow(c));
@@ -1341,69 +1341,69 @@ export default function createPage(ctx, options) {
     const dataDir = String(pick(state, 'dataDir', ''));
     const egress = pick(state, 'egress', {}) || {};
 
-    const group = Group({ title: '运行配置', desc: '这一页改的任何一项都直接写进网关自己的 config.json。' });
+    const group = Group({ title: 'Runtime config', desc: 'Anything changed here goes straight into the gateway\'s own config.json.' });
 
     group.body.append(Card({
       icon: 'server',
       title: 'Base URL',
-      desc: base || '网关没有启动',
-      right: base ? Button({ label: '复制', variant: 'subtle', onClick: () => copyText(base, 'Base URL 已复制') }) : null
+      desc: base || 'The gateway isn\'t running',
+      right: base ? Button({ label: 'Copy', variant: 'subtle', onClick: () => copyText(base, 'Base URL copied') }) : null
     }));
 
     if (lan) {
       group.body.append(Card({
         icon: 'globe',
-        title: '局域网 Base URL',
-        desc: lan + '  ·  任何设备带着 Key 都能访问',
-        right: Button({ label: '复制', variant: 'subtle', onClick: () => copyText(lan, '局域网地址已复制') })
+        title: 'LAN base URL',
+        desc: lan + '  ·  Any device holding the key can reach it',
+        right: Button({ label: 'Copy', variant: 'subtle', onClick: () => copyText(lan, 'LAN address copied') })
       }));
     }
 
     group.body.append(Card({
       icon: 'key',
-      title: '主 Key',
-      desc: key ? (key.length > 14 ? key.slice(0, 10) + '…' + key.slice(-4) : key) : '（尚未生成）',
+      title: 'Primary key',
+      desc: key ? (key.length > 14 ? key.slice(0, 10) + '…' + key.slice(-4) : key) : '(not generated yet)',
       right: hrow(
-        key ? Button({ label: '复制', variant: 'subtle', onClick: () => copyText(key, 'Key 已复制') }) : null,
-        Button({ label: '轮换', variant: 'standard', onClick: rotateKey })
+        key ? Button({ label: 'Copy', variant: 'subtle', onClick: () => copyText(key, 'Key copied') }) : null,
+        Button({ label: 'rotation', variant: 'standard', onClick: rotateKey })
       )
     }));
 
     group.body.append(Card({
       icon: 'channel',
-      title: '监听端口',
-      desc: '改成新端口后网关立刻重建监听器，已连着的客户端需要重连。',
+      title: 'Listen port',
+      desc: 'A new port rebuilds the listener at once; connected clients must reconnect.',
       right: NumberBox({
         value: port, min: 1, max: 65535, step: 1,
-        onChange: (v) => setSetting('port', Math.round(v), '端口未保存')
+        onChange: (v) => setSetting('port', Math.round(v), 'Port not saved')
       })
     }));
 
     group.body.append(Card({
       icon: 'cloud',
-      title: '允许局域网访问',
+      title: 'Allow LAN access',
       desc: pick(settings, 'allowLan', false)
-        ? '当前监听所有网卡。API 仍要 Key，管理面仍然只对本机开放。'
-        : '只监听 127.0.0.1。开启后同一局域网的其他设备可以直接用 API。',
+        ? 'Listening on all interfaces. The API still needs a key and the admin page stays local-only.'
+        : 'Listens on 127.0.0.1 only. With this on, other devices on the LAN can use the API.',
       right: Toggle({
         checked: !!pick(settings, 'allowLan', false),
-        onChange: (v) => setSetting('allowLan', v, '局域网监听未保存')
+        onChange: (v) => setSetting('allowLan', v, 'LAN listening setting not saved')
       })
     }));
 
     group.body.append(Card({
       icon: 'play',
-      title: '运行状态',
-      desc: '版本 ' + (ver || '—') + '  ·  已运行 ' + (uptime || '—')
-        + (startedAt ? '  ·  启动于 ' + startedAt : '')
-        + (egress.ip ? '  ·  出口 ' + egress.ip + (egress.country ? '（' + egress.country + '）' : '') : ''),
-      right: dataDir ? Button({ label: '数据目录', variant: 'subtle', onClick: () => openPathAt(dataDir) }) : null
+      title: 'Status',
+      desc: 'Version ' + (ver || '—') + '  ·  Uptime ' + (uptime || '—')
+        + (startedAt ? '  ·  Started ' + startedAt : '')
+        + (egress.ip ? '  ·  Egress ' + egress.ip + (egress.country ? '（' + egress.country + '）' : '') : ''),
+      right: dataDir ? Button({ label: 'Data directory', variant: 'subtle', onClick: () => openPathAt(dataDir) }) : null
     }));
 
     group.body.append(Card({
       icon: 'restart',
-      title: '开机自启',
-      desc: '写注册表 Run 项，和网关自己的开关是同一处。',
+      title: 'Launch at startup',
+      desc: 'Writes the registry Run entry; same place as the gateway\'s own switch.',
       right: Toggle({
         checked: !!pick(settings, 'autostart', false),
         onChange: (v) => autostart(v)
@@ -1415,15 +1415,15 @@ export default function createPage(ctx, options) {
     const selfUpdate = !!pick(settings, 'updateSelfUpdate', false);
     group.body.append(Card({
       icon: 'download',
-      title: has ? '有新版本 ' + uver : '检查更新',
+      title: has ? 'Update available ' + uver : 'Check for updates',
       desc: has
-        ? (selfUpdate ? '可以直接下载替换并重启。' : '当前是捆绑版，只能到发布页手动下载。')
-        : '当前版本 ' + (ver || '—') + '，点右侧手动检查一次。',
+        ? (selfUpdate ? 'You can download it, replace the binary and restart.' : 'This is the bundled build; download manually from the releases page.')
+        : 'Current version ' + (ver || '—') + '. Use the button on the right to check once.',
       right: hrow(
-        Button({ label: '检查', variant: 'subtle', onClick: checkUpdate }),
-        has && selfUpdate ? Button({ label: '一键更新', variant: 'accent', onClick: applyUpdate }) : null,
+        Button({ label: 'Check', variant: 'subtle', onClick: checkUpdate }),
+        has && selfUpdate ? Button({ label: 'Update now', variant: 'accent', onClick: applyUpdate }) : null,
         has && !selfUpdate && pick(settings, 'updateURL', '')
-          ? Button({ label: '发布页', variant: 'subtle', onClick: () => openUrlAt(pick(settings, 'updateURL', '')) })
+          ? Button({ label: 'Releases page', variant: 'subtle', onClick: () => openUrlAt(pick(settings, 'updateURL', '')) })
           : null
       )
     }));
@@ -1432,13 +1432,13 @@ export default function createPage(ctx, options) {
   }
 
   function buildEndpointsGroup() {
-    const base = String(pick(state, 'baseURL', '')) || 'http://127.0.0.1:端口/v1';
-    const group = Group({ title: '兼容端点', desc: '任何支持 OpenAI / Anthropic 兼容方式的客户端都能接。' });
+    const base = String(pick(state, 'baseURL', '')) || 'http://127.0.0.1:PORT/v1';
+    const group = Group({ title: 'Compatible endpoint', desc: 'Any client that speaks the OpenAI or Anthropic compatible API can connect.' });
     const rows = [
       ['OpenAI Chat', base + '/chat/completions'],
       ['OpenAI Responses', base + '/responses'],
       ['Anthropic Messages', base + '/messages'],
-      ['模型列表', base + '/models']
+      ['Model list', base + '/models']
     ];
     /* 端点是一张"地址表"，不是四张卡片：地址必须一行读完（半宽卡片里
        /chat/completions 会在 complet|ions 之间断行，读的人得自己拼回去），
@@ -1449,7 +1449,7 @@ export default function createPage(ctx, options) {
       list.append(h('div', { class: 'ep-row' },
         h('span', { class: 'ep-name', text: row[0] }),
         h('code', { class: 'ep-url mono', text: row[1] }),
-        Button({ label: '复制', variant: 'subtle', onClick: () => copyText(row[1], row[0] + ' 已复制') })
+        Button({ label: 'Copy', variant: 'subtle', onClick: () => copyText(row[1], row[0] + ' Copied') })
       ));
     }
     group.body.append(list);
@@ -1489,26 +1489,26 @@ export default function createPage(ctx, options) {
     }
 
     const foot = h('div', { class: 'ann-foot' });
-    const span = start && end ? start + ' → ' + end : (start || end ? (start || '—') + ' → ' + (end || '长期') : '');
+    const span = start && end ? start + ' → ' + end : (start || end ? (start || '—') + ' → ' + (end || 'Long-lived') : '');
     if (span) foot.append(h('span', { class: 'ann-date', text: span }));
     foot.append(h('span', { class: 'ann-gap' }));
 
     let moreBtn = null;
     if (bodyEl && bodyEl.classList.contains('is-clamped')) {
       moreBtn = Button({
-        label: '展开全文', variant: 'subtle',
+        label: 'Show full text', variant: 'subtle',
         onClick: () => {
           const open = bodyEl.classList.toggle('is-clamped') === false;
-          moreBtn.querySelector('span').textContent = open ? '收起' : '展开全文';
+          moreBtn.querySelector('span').textContent = open ? 'Collapse' : 'Show full text';
         }
       });
       foot.append(moreBtn);
     }
     if (linked) {
-      foot.append(Button({ label: '详情', variant: 'subtle', onClick: () => openUrlAt(linked) }));
+      foot.append(Button({ label: 'Details', variant: 'subtle', onClick: () => openUrlAt(linked) }));
     }
     if (isUnread) {
-      foot.append(Button({ label: '标记已读', variant: 'subtle', onClick: () => markRead(id) }));
+      foot.append(Button({ label: 'Mark as read', variant: 'subtle', onClick: () => markRead(id) }));
     }
     item.append(foot);
     return item;
@@ -1526,13 +1526,13 @@ export default function createPage(ctx, options) {
        而公告本身那点信息在一屏里被压在下面。 */
     const group = h('section', { class: 'group' });
     const bar = h('div', { class: 'ann-bar' },
-      h('span', { class: 'ann-bar-title', text: '公告' }),
+      h('span', { class: 'ann-bar-title', text: 'Announcements' }),
       active.length
-        ? (unread ? toneTag(unread + ' 条未读', 'tone-warn') : toneTag('全部已读', 'tone-mute'))
-        : toneTag('没有有效期内的公告', 'tone-mute'),
-      active.length ? toneTag(active.length + ' 条在有效期内', 'tone-mute') : null,
+        ? (unread ? toneTag(unread + ' unread', 'tone-warn') : toneTag('Mark all read', 'tone-mute'))
+        : toneTag('No current announcements', 'tone-mute'),
+      active.length ? toneTag(active.length + ' items still valid', 'tone-mute') : null,
       h('span', { class: 'ann-gap' }),
-      Button({ label: '拉取公告', variant: 'subtle', onClick: refreshAnnouncements })
+      Button({ label: 'Fetch announcements', variant: 'subtle', onClick: refreshAnnouncements })
     );
     group.append(bar);
     const groupBody = h('div', { class: 'group-body' });
@@ -1550,8 +1550,8 @@ export default function createPage(ctx, options) {
       groupBody.append(Card({
         icon: 'info',
         width: 'full',
-        title: '现在没有要读的公告',
-        desc: '维护通知与版本说明会在发布后出现在这里。'
+        title: 'Nothing to read right now',
+        desc: 'Maintenance notices and release notes show up here after a release.'
       }));
     }
 
@@ -1559,7 +1559,7 @@ export default function createPage(ctx, options) {
       groupBody.append(Card({
         icon: 'more',
         width: 'full',
-        title: '已结束的公告 ' + archive.length + ' 条',
+        title: 'Past announcements ' + archive.length + ' items',
         expandable: true,
         content: (() => {
           const box = h('div', { class: 'row-list' });
@@ -1578,80 +1578,80 @@ export default function createPage(ctx, options) {
   }
 
   function buildMigrationGroup() {
-    const group = Group({ title: '配置迁移', desc: '导出的就是网关自己的 config.json；导入会用文件内容整体替换。' });
+    const group = Group({ title: 'Config migration', desc: 'The export is the gateway\'s own config.json; importing replaces it wholesale.' });
     group.body.append(Card({
       icon: 'download',
-      title: '导出配置（密钥打码）',
-      desc: '贴问题报告用这一份：主 Key、Agent Key、供应商 Key 都换成占位符。',
-      right: Button({ label: '导出', variant: 'standard', onClick: () => exportRoute('export', 'lamp-guide-config.json', '导出配置') })
+      title: 'Export config (keys redacted)',
+      desc: 'Use this one for bug reports: primary, agent and provider keys all become placeholders.',
+      right: Button({ label: 'Export', variant: 'standard', onClick: () => exportRoute('export', 'lamp-guide-config.json', 'Export config') })
     }));
     group.body.append(Card({
       icon: 'download',
-      title: '导出配置（含真实密钥）',
-      desc: '换机器迁移用这一份：文件里有可用的 Key。',
-      right: Button({ label: '导出', variant: 'standard', onClick: () => exportRoute('export?secrets=1', 'lamp-guide-config-secrets.json', '导出完整配置') })
+      title: 'Export config (real keys included)',
+      desc: 'Use this one to move machines: the file holds working keys.',
+      right: Button({ label: 'Export', variant: 'standard', onClick: () => exportRoute('export?secrets=1', 'lamp-guide-config-secrets.json', 'Export full config') })
     }));
     group.body.append(Card({
       icon: 'folder',
-      title: '导入配置',
-      desc: '打码过的文件也能导入：本机的 Key 与端口会保留，占位符不会被当成凭据。',
-      right: Button({ label: '选择文件', variant: 'standard', onClick: () => importRoute('导入配置') })
+      title: 'Import config',
+      desc: 'Redacted files import too: local keys and port are kept and placeholders aren\'t taken as credentials.',
+      right: Button({ label: 'Choose file', variant: 'standard', onClick: () => importRoute('Import config') })
     }));
     group.body.append(Card({
       icon: 'scale',
-      title: '导出用量 CSV',
-      desc: '按日统计：requests / failed / input / output，外加每个模型一列。',
-      right: Button({ label: '导出', variant: 'subtle', onClick: () => exportRoute('usage.csv', 'lamp-guide-usage.csv', '导出用量') })
+      title: 'Export usage CSV',
+      desc: 'Daily totals: requests / failed / input / output, plus one column per model.',
+      right: Button({ label: 'Export', variant: 'subtle', onClick: () => exportRoute('usage.csv', 'lamp-guide-usage.csv', 'Export usage') })
     }));
     return group.node;
   }
 
   async function rotateKey() {
     const res = await gw('key/rotate', {});
-    if (!res.ok) { bad('轮换失败', res.error); return; }
+    if (!res.ok) { bad('Rotation failed', res.error); return; }
     await load();
     render();
     const key = String(pick(res.data || {}, 'key', ''));
-    ok('已轮换 Key', '所有客户端都要换成新 Key' + (key ? '：' + tail(key, 14) : '') + '  ·  已开启的 Agent 配置会重新注入');
+    ok('Key rotated', 'Every client must switch to the new key' + (key ? '：' + tail(key, 14) : '') + '  ·  Enabled agent configs get re-injected');
   }
 
   async function autostart(on) {
     const res = await gw('autostart', { enabled: !!on });
-    if (!res.ok) { bad('开机自启未保存', res.error); await load(); render(); return; }
+    if (!res.ok) { bad('Launch-at-startup setting not saved', res.error); await load(); render(); return; }
     await load();
     render();
-    ok(on ? '已写入开机自启' : '已移除开机自启', '');
+    ok(on ? 'Added to startup' : 'Removed from startup', '');
   }
 
   async function checkUpdate() {
     const res = await gw('update/check', {});
-    if (!res.ok) { bad('检查更新失败', res.error); return; }
+    if (!res.ok) { bad('Update check failed', res.error); return; }
     const d = res.data || {};
     await load();
     render();
-    if (pick(d, 'has', false)) ok('发现新版本 ' + String(pick(d, 'version', '')), '');
-    else ok('已经是最新版本', '');
+    if (pick(d, 'has', false)) ok('New version found ' + String(pick(d, 'version', '')), '');
+    else ok('Already up to date', '');
   }
 
   async function applyUpdate() {
-    const yes = await confirmDialog('一键更新', '网关会下载新版本、替换自己的程序并重启。管理页会断开几秒。');
+    const yes = await confirmDialog('Update now', 'The gateway downloads the new version, replaces its binary and restarts. The dashboard drops for a few seconds.');
     if (!yes) return;
     const res = await gw('update/apply', {});
-    if (!res.ok) { bad('更新失败', res.error); return; }
-    ok('正在重启到新版本', '几秒后重新进入这一页即可看到新版本号。');
+    if (!res.ok) { bad('Update failed', res.error); return; }
+    ok('Restarting into the new version', 'Come back to this page in a few seconds to see the new version.');
   }
 
   async function markRead(id) {
     const res = await gw('announcements/read', { id });
-    if (!res.ok) { bad('标记已读失败', res.error); return; }
+    if (!res.ok) { bad('Marking as read failed', res.error); return; }
     await load();
     render();
   }
 
   async function refreshAnnouncements() {
     const res = await gw('announcements/refresh', {});
-    if (!res.ok) { bad('拉取公告失败', res.error); return; }
-    ok('已拉取公告', '一秒后自动刷新。');
+    if (!res.ok) { bad('Fetching announcements failed', res.error); return; }
+    ok('Announcements fetched', 'Refreshing automatically in a second.');
     setTimeout(() => { load().then(render); }, 1200);
   }
 
@@ -1714,21 +1714,21 @@ export default function createPage(ctx, options) {
     const running = !!task && String(pick(task, 'status', '')) === 'running';
 
     const bits = [];
-    if (ctx !== '—') bits.push(ctx + ' 上下文');
-    if (maxOut !== '—') bits.push('最大输出 ' + maxOut);
-    if (ttft) bits.push('首字 ' + ttft + 'ms');
-    if (cnt && med) bits.push('中位 ' + med + 'ms（' + cnt + ' 次样本）');
-    if (pick(m, 'vision', false)) bits.push('视觉');
-    if (pick(m, 'audioInput', false)) bits.push('音频');
-    if (pick(m, 'fileInput', false)) bits.push('文件');
-    if (pick(m, 'reasoning', false)) bits.push('推理');
-    if (custom) bits.push('供应商 ' + String(pick(m, 'providerId', '')));
+    if (ctx !== '—') bits.push(ctx + ' Context');
+    if (maxOut !== '—') bits.push('Max output ' + maxOut);
+    if (ttft) bits.push('first token ' + ttft + 'ms');
+    if (cnt && med) bits.push('median ' + med + 'ms（' + cnt + ' samples)');
+    if (pick(m, 'vision', false)) bits.push('Vision');
+    if (pick(m, 'audioInput', false)) bits.push('Audio');
+    if (pick(m, 'fileInput', false)) bits.push('Files');
+    if (pick(m, 'reasoning', false)) bits.push('Reasoning');
+    if (custom) bits.push('Providers ' + String(pick(m, 'providerId', '')));
 
     const quotaBits = [];
-    if (quotaUsed) quotaBits.push('今日 ' + pct(quotaUsed) + ' tokens');
-    if (quotaEst) quotaBits.push('额度估算 ' + pct(quotaEst));
+    if (quotaUsed) quotaBits.push('Today ' + pct(quotaUsed) + ' tokens');
+    if (quotaEst) quotaBits.push('Quota estimate ' + pct(quotaEst));
     if (throttledAt) {
-      quotaBits.push('限流于 ' + stamp(throttledAt) + (eta ? '，约 ' + stamp(eta) + ' 恢复' : ''));
+      quotaBits.push('rate-limited at ' + stamp(throttledAt) + (eta ? ', about  ' + stamp(eta) + ' Recovered' : ''));
     }
 
     /* 上游拒绝时常把整段 JSON 塞进 detail（RegionError / FreeUsageLimitError…）。
@@ -1744,11 +1744,11 @@ export default function createPage(ctx, options) {
        「已取消勾选」），同一句话说两遍会让每张卡右边多一格噪音。 */
     const tailChips = [stateTag(st)];
     if (tagSource) {
-      const label = tagSource === 'probe' ? '实测' : tagSource === 'meta' ? '声明'
-        : tagSource === 'ai' ? 'AI 标注' : tagSource === 'heuris' ? '推断' : tagSource;
+      const label = tagSource === 'probe' ? 'Measured' : tagSource === 'meta' ? 'Declared'
+        : tagSource === 'ai' ? 'AI tagging' : tagSource === 'heuris' ? 'Inferred' : tagSource;
       tailChips.push(toneTag(label, 'tone-mute'));
     }
-    if (running) tailChips.push(toneTag('测试中', 'tone-warn'));
+    if (running) tailChips.push(toneTag('Testing', 'tone-warn'));
 
     /* 模型卡是一行长清单加三枚胶囊，挤进半格会把说明压成一条竖柱，
        所以它固定整行；这一页读的是"一条一条比较"，不是"扫一眼开关"。 */
@@ -1767,7 +1767,7 @@ export default function createPage(ctx, options) {
 
         if (efforts.length) {
           const row = h('div', { class: 'gw-form-row' },
-            h('div', { class: 'gw-label', text: '三档思考预算' }));
+            h('div', { class: 'gw-label', text: 'Three reasoning budgets' }));
           const chips = h('div', { class: 'gw-chips' });
           for (const e of efforts) {
             chips.append(h('span', {
@@ -1782,25 +1782,25 @@ export default function createPage(ctx, options) {
         box.append(h('div', { class: 'gw-label', text: 'id：' + id }));
         if (detail) {
           box.append(h('div', { class: 'gw-form-row' },
-            h('div', { class: 'gw-label', text: '上游原话' }),
+            h('div', { class: 'gw-label', text: 'Upstream\'s own words' }),
             h('div', { class: 'gw-hint mono', style: 'white-space:pre-wrap;overflow-wrap:anywhere',
               text: detailText })
           ));
         }
         box.append(h('div', { class: 'gw-inline' },
           Button({
-            label: running ? '测试中…' : '测试',
+            label: running ? 'Testing…' : 'Test',
             variant: 'standard',
             icon: 'sync',
             onClick: () => probeOne(id, running)
           }),
-          custom ? Button({ label: '能力实测', variant: 'standard', icon: 'eye', onClick: () => capsProbe(id) }) : null,
-          Button({ label: '任务记录', variant: 'subtle', onClick: () => openTasks(id, name) }),
+          custom ? Button({ label: 'Capability test', variant: 'standard', icon: 'eye', onClick: () => capsProbe(id) }) : null,
+          Button({ label: 'Task log', variant: 'subtle', onClick: () => openTasks(id, name) }),
           /* 动作写清楚"点下去会发生什么"，而不是"这是哪个字段"：「可见性」
              读不出方向——它是已被勾上还是即将被取消？两种状态各给一个动词，
              并且不把它做成开关外观：这一行是清单，勾选是这一页的主结果。 */
           Button({
-            label: hidden ? '重新勾选' : '取消勾选',
+            label: hidden ? 'Select again' : 'Clear selection',
             variant: 'subtle',
             icon: hidden ? 'check' : 'close',
             onClick: () => setVisible(id, hidden)
@@ -1811,7 +1811,7 @@ export default function createPage(ctx, options) {
           const steps = Array.isArray(pick(task, 'steps', [])) ? pick(task, 'steps', []) : [];
           const wrap = h('div', { class: 'gw-form-row' },
             h('div', { class: 'gw-label', text:
-              '最近一次' + (String(pick(task, 'kind', '')) === 'caps' ? '能力实测' : '可用性测试')
+              'Latest' + (String(pick(task, 'kind', '')) === 'caps' ? 'Capability test' : 'Availability test')
               + '：' + (TASK_LABEL[String(pick(task, 'status', ''))] || '') }));
           for (const s of steps.slice(-4)) {
             wrap.append(h('div', { class: 'gw-step' },
@@ -1835,11 +1835,11 @@ export default function createPage(ctx, options) {
     const settings = pick(state, 'settings', {}) || {};
 
     const group = Group({
-      title: '免费车道',
+      title: 'Free lane',
       desc: models.length
-        ? available + ' / ' + models.length + ' 个可用  ·  可用性按本机网络出口实测'
-          + (probing ? '  ·  正在探测 ' + probing : '')
-        : '还没有探测结果'
+        ? available + ' / ' + models.length + ' available  ·  availability measured from this machine\'s egress'
+          + (probing ? '  ·  Probing ' + probing : '')
+        : 'No probe results yet'
     });
 
     /* 整行：这一面现在整页是"一条一条排下来"的清单，插一张半格卡会把
@@ -1847,17 +1847,17 @@ export default function createPage(ctx, options) {
     group.body.append(Card({
       icon: 'sync',
       width: 'full',
-      title: '整轮重新探测',
-      desc: '按当前出口把免费车道全部重测一遍；每 '
-        + asNumber(pick(settings, 'probeIntervalMinutes', 0), 0) + ' 分钟自动一轮。',
+      title: 'Re-probe everything',
+      desc: 'Re-test the whole free lane from the current egress; every '
+        + asNumber(pick(settings, 'probeIntervalMinutes', 0), 0) + ' min per automatic round.',
       right: hrow(
-        Button({ label: '重新探测', variant: 'standard', onClick: reprobeAll }),
-        Button({ label: 'AI 重新标注', variant: 'subtle', onClick: retag })
+        Button({ label: 'Probe again', variant: 'standard', onClick: reprobeAll }),
+        Button({ label: 'Re-tag with AI', variant: 'subtle', onClick: retag })
       )
     }));
 
     if (!models.length) {
-      group.body.append(Card({ icon: 'info', width: 'full', title: '暂无模型', desc: '网关启动后会自动探测免费车道。' }));
+      group.body.append(Card({ icon: 'info', width: 'full', title: 'No models yet', desc: 'The gateway probes the free lane automatically once it starts.' }));
       return group.node;
     }
 
@@ -1867,12 +1867,12 @@ export default function createPage(ctx, options) {
     const searchInput = h('input', {
       class: 'text-box model-search-input',
       type: 'text',
-      placeholder: '搜索：名称、id 或供应商',
+      placeholder: 'Search: name, id or provider',
       value: modelFilter
     });
     const searchCount = h('span', { class: 'model-search-count' });
     const clearBtn = Button({
-      label: '清除', variant: 'subtle',
+      label: 'Clear', variant: 'subtle',
       onClick: () => { modelFilter = ''; searchInput.value = ''; searchInput.focus(); paint(); }
     });
     const results = h('div', { class: 'model-results' });
@@ -1896,8 +1896,8 @@ export default function createPage(ctx, options) {
       const hit = q ? models.filter((m) => modelHaystack(m).indexOf(q) >= 0) : models.slice();
 
       searchCount.textContent = q
-        ? hit.length + ' / ' + models.length + ' 个匹配'
-        : '共 ' + models.length + ' 个';
+        ? hit.length + ' / ' + models.length + ' matches'
+        : 'Total ' + models.length + ' ';
       searchCount.classList.toggle('is-zero', q !== '' && hit.length === 0);
       clearBtn.style.display = q ? '' : 'none';
 
@@ -1905,8 +1905,8 @@ export default function createPage(ctx, options) {
 
       if (q && !hit.length) {
         results.append(Card({
-          icon: 'search', width: 'full', title: '没有匹配的模型',
-          desc: '换个关键词试试：可以搜 id、显示名，或供应商（如 qoder、intern、nvidia-nim）。'
+          icon: 'search', width: 'full', title: 'No matching models',
+          desc: 'Try another keyword: id, display name or provider (e.g. qoder, intern, nvidia-nim).'
         }));
         return;
       }
@@ -1917,14 +1917,14 @@ export default function createPage(ctx, options) {
       /* 上半段：勾上的。这是 /v1/models 真正广播出去的那一批，也是这一页的
          主体，所以它永远展开、永远排在前面。 */
       if (open.length) {
-        results.append(modelSection('已勾选', open.length, '写进 /v1/models，对外可见'));
+        results.append(modelSection('Selected', open.length, 'Written to /v1/models, visible to clients'));
         const shown = showAllModels || q ? open : open.slice(0, 12);
         for (const m of shown) results.append(modelCard(m));
         if (open.length > shown.length) {
           results.append(Card({
             icon: 'more', width: 'full',
-            title: '还有 ' + (open.length - shown.length) + ' 个已勾选的模型',
-            desc: '点开查看全部',
+            title: 'Still have ' + (open.length - shown.length) + ' selected models',
+            desc: 'Open to see all',
             onClick: () => { showAllModels = true; paint(); }
           }));
         }
@@ -1935,8 +1935,8 @@ export default function createPage(ctx, options) {
          上面真正在用的那几张挤到要滚动才看得见。搜索时自动展开，用户搜的词才
          不会落在折起来的那一半里。 */
       if (shut.length) {
-        results.append(modelSection('已取消勾选', shut.length,
-          '不写进 /v1/models，仍可按 id 点名调用', {
+        results.append(modelSection('Selection cleared', shut.length,
+          'Not written to /v1/models, but still callable by id', {
             fold: true,
             open: modelsFold || q !== '',
             onToggle: () => { modelsFold = !modelsFold; paint(); }
@@ -1953,37 +1953,37 @@ export default function createPage(ctx, options) {
 
   async function reprobeAll() {
     const res = await gw('reprobe', {});
-    if (!res.ok) { bad('重新探测失败', res.error); return; }
-    ok('已开始整轮探测', '结果会在探测进行时陆续出现，30 秒后会刷新一次。');
+    if (!res.ok) { bad('Probing again failed', res.error); return; }
+    ok('Full probe started', 'Results appear as the probe runs; the page refreshes after 30 seconds.');
     setTimeout(() => { load().then(render); }, 2000);
   }
 
   async function retag() {
     const res = await gw('tags/retag', {});
-    if (!res.ok) { bad('重新标注失败', res.error); return; }
+    if (!res.ok) { bad('Re-tagging failed', res.error); return; }
     const queued = asNumber(pick(res.data || {}, 'queued', 0), 0);
-    ok('已排队 ' + queued + ' 个模型', 'AI 标注在后台跑，结果会写回模型标签。');
+    ok('Queued ' + queued + ' models', 'AI tagging runs in the background and writes back to the model tags.');
   }
 
   async function setVisible(id, visible) {
     const res = await gw('models/visibility', { id, hidden: !visible });
-    if (!res.ok) { bad('可见性未保存', res.error); return; }
+    if (!res.ok) { bad('Visibility not saved', res.error); return; }
     await load();
     render();
   }
 
   async function probeOne(id, running) {
-    if (running) { ok('这个模型正在测试', '等它这一次跑完，不要重复花额度。'); return; }
+    if (running) { ok('This model is being tested', 'Wait for this run to finish; don\'t spend quota twice.'); return; }
     const res = await gw('probe/' + encodeURIComponent(id), {});
-    if (!res.ok) { bad('测试失败', res.error); await load(); render(); return; }
+    if (!res.ok) { bad('Test failed', res.error); await load(); render(); return; }
     const r = pick(res.data || {}, 'result', null);
     if (r) {
       const st = String(pick(r, 'state', ''));
       const ms = asNumber(pick(r, 'ttftMs', 0), 0);
-      ok('测试完成：' + (STATE_LABEL[st] || st),
-        (ms ? '首字 ' + ms + 'ms  ·  ' : '') + String(pick(r, 'detail', '')));
+      ok('Test finished: ' + (STATE_LABEL[st] || st),
+        (ms ? 'first token ' + ms + 'ms  ·  ' : '') + String(pick(r, 'detail', '')));
     } else if (pick(res.data || {}, 'running', false)) {
-      ok('这个模型正在测试', '结果会写回卡片。');
+      ok('This model is being tested', 'The result goes back to the card.');
     }
     await load();
     render();
@@ -1991,27 +1991,27 @@ export default function createPage(ctx, options) {
 
   async function capsProbe(id) {
     const res = await gw('tags/probe', { id });
-    if (!res.ok) { bad('能力实测失败', res.error); return; }
-    ok('能力实测已开始', '视觉 / 音频 / 文件三项会分阶段回报，点「任务记录」看进度。');
+    if (!res.ok) { bad('Capability test failed', res.error); return; }
+    ok('Capability test started', 'Vision, audio and file tests report in stages; open the task log for progress.');
     setTimeout(() => { load().then(render); }, 2000);
   }
 
   async function openTasks(model, name) {
     const res = await gw('tasks?model=' + encodeURIComponent(model), undefined);
-    if (!res.ok) { bad('读取任务记录失败', res.error); return; }
+    if (!res.ok) { bad('Reading the task log failed', res.error); return; }
     const runs = Array.isArray(pick(res.data || {}, 'runs', [])) ? pick(res.data || {}, 'runs', []) : [];
     const content = [];
     if (!runs.length) {
-      content.push(h('div', { class: 'gw-hint', text: '这个模型还没有跑过测试。' }));
+      content.push(h('div', { class: 'gw-hint', text: 'This model hasn\'t been tested yet.' }));
     }
     for (const t of runs) {
       const steps = Array.isArray(pick(t, 'steps', [])) ? pick(t, 'steps', []) : [];
       const block = h('div', { class: 'gw-form-row' },
         h('div', { class: 'gw-label', text:
-          (String(pick(t, 'kind', '')) === 'caps' ? '能力实测' : '可用性测试')
+          (String(pick(t, 'kind', '')) === 'caps' ? 'Capability test' : 'Availability test')
           + '  ·  ' + (TASK_LABEL[String(pick(t, 'status', ''))] || String(pick(t, 'status', '')))
           + '  ·  ' + stamp(pick(t, 'started', 0)) }),
-        h('div', { class: 'gw-hint', text: '编号 ' + String(pick(t, 'id', '')) })
+        h('div', { class: 'gw-hint', text: 'No. ' + String(pick(t, 'id', '')) })
       );
       for (const s of steps) {
         block.append(h('div', { class: 'gw-step' },
@@ -2024,15 +2024,15 @@ export default function createPage(ctx, options) {
       if (verdicts && typeof verdicts === 'object') {
         const parts = [];
         for (const k of Object.keys(verdicts)) parts.push(k + '=' + String(verdicts[k]));
-        block.append(h('div', { class: 'gw-hint', text: '结论：' + parts.join('  ·  ') }));
+        block.append(h('div', { class: 'gw-hint', text: 'Result: ' + parts.join('  ·  ') }));
       }
       content.push(block);
     }
     const dlg = Dialog({
-      title: '任务记录 · ' + name,
+      title: 'Task log · ' + name,
       content: h('div', { class: 'gw-form',
         style: 'max-height:420px;overflow-y:auto;min-width:min(520px, 80vw)' }, content),
-      primaryLabel: '关闭',
+      primaryLabel: 'Close',
       onPrimary: null
     });
     dlg.open();
@@ -2081,36 +2081,36 @@ export default function createPage(ctx, options) {
 
     const wrap = h('div', { class: 'gw-form' });
 
-    wrap.append(h('div', { class: 'gw-label', text: p.id ? '编辑供应商 · ' + p.id : '新增供应商' }));
+    wrap.append(h('div', { class: 'gw-label', text: p.id ? 'Edit provider · ' + p.id : 'Add provider' }));
 
-    wrap.append(h('div', { class: 'gw-form-row' }, h('div', { class: 'gw-label', text: '名称' }),
-      textField({ value: p.name, placeholder: '例如 NVIDIA NIM', width: 240,
+    wrap.append(h('div', { class: 'gw-form-row' }, h('div', { class: 'gw-label', text: 'Name' }),
+      textField({ value: p.name, placeholder: 'e.g. NVIDIA NIM', width: 240,
         onChange: (v) => { p.name = v; } })));
 
     wrap.append(h('div', { class: 'gw-form-row' }, h('div', { class: 'gw-label', text: 'Base URL' }),
       textField({ value: p.baseUrl, placeholder: 'https://…/v1', width: 320, mono: true,
         onChange: (v) => { p.baseUrl = v; } })));
 
-    wrap.append(h('div', { class: 'gw-form-row' }, h('div', { class: 'gw-label', text: '协议' }),
+    wrap.append(h('div', { class: 'gw-form-row' }, h('div', { class: 'gw-label', text: 'Protocol' }),
       Combo({ options: PROTOCOL_OPTIONS, value: p.protocol,
         onChange: (v) => { p.protocol = v; } })));
 
     wrap.append(h('div', { class: 'gw-form-row' },
-      h('div', { class: 'gw-label', text: 'API Key' + (p.id ? '（留空表示不改）' : '') }),
-      textField({ value: p.apiKey, password: true, placeholder: '粘贴上游 Key', width: 320,
+      h('div', { class: 'gw-label', text: 'API Key' + (p.id ? '(leave blank to keep it)' : '') }),
+      textField({ value: p.apiKey, password: true, placeholder: 'Paste the upstream key', width: 320,
         onChange: (v) => { p.apiKey = v; } })));
 
     if (p.note) wrap.append(h('div', { class: 'gw-hint', text: p.note }));
 
     wrap.append(h('div', { class: 'gw-inline' },
-      Button({ label: '拉取模型列表', variant: 'standard', icon: 'sync', onClick: pullProviderModels }),
-      Button({ label: '保存', variant: 'accent', onClick: saveProvider }),
-      Button({ label: '取消', variant: 'subtle', onClick: () => { draft.provider = null; draft.catalog = null; render(); } })
+      Button({ label: 'Fetch model list', variant: 'standard', icon: 'sync', onClick: pullProviderModels }),
+      Button({ label: 'Save', variant: 'accent', onClick: saveProvider }),
+      Button({ label: 'Cancel', variant: 'subtle', onClick: () => { draft.provider = null; draft.catalog = null; render(); } })
     ));
 
     if (draft.catalog) {
       const rows = Array.isArray(draft.catalog) ? draft.catalog : [];
-      wrap.append(h('div', { class: 'gw-label', text: '上游返回 ' + rows.length + ' 个模型，勾选的才会进网关目录' }));
+      wrap.append(h('div', { class: 'gw-label', text: 'Upstream returned ' + rows.length + ' models; only the selected ones enter the gateway catalog' }));
       const list = h('div', { class: 'row-list', style: 'max-height:280px;overflow-y:auto' });
       for (const row of rows) {
         const id = String(pick(row, 'id', ''));
@@ -2128,7 +2128,7 @@ export default function createPage(ctx, options) {
       }
       wrap.append(list);
     } else if (p.models.length) {
-      wrap.append(h('div', { class: 'gw-hint', text: '当前已选 ' + p.models.length + ' 个模型：' + p.models.join('、') }));
+      wrap.append(h('div', { class: 'gw-hint', text: 'Currently selected ' + p.models.length + ' models: ' + p.models.join('、') }));
     }
 
     return wrap;
@@ -2159,7 +2159,7 @@ export default function createPage(ctx, options) {
   function provRank(rank) {
     const n = asNumber(rank, 0);
     if (!n) return null;
-    return h('span', { class: 'prov-rank', 'aria-label': '推荐顺序 ' + n,
+    return h('span', { class: 'prov-rank', 'aria-label': 'Recommended order ' + n,
       text: n < 10 ? '0' + n : String(n) });
   }
 
@@ -2167,7 +2167,7 @@ export default function createPage(ctx, options) {
      而这里要回答的是"这家接进来能跑什么"，完整清单在编辑表单里。 */
   function modelList(models) {
     const head = models.slice(0, 3).join('、');
-    return models.length > 3 ? head + ' 等 ' + models.length + ' 个' : head;
+    return models.length > 3 ? head + ' etc. ' + models.length + ' ' : head;
   }
 
   function provHead(rankNode, brandKey, name, badge, right) {
@@ -2201,17 +2201,17 @@ export default function createPage(ctx, options) {
         [
           /* 标准形态而不是强调色：十四张卡上各一枚蓝色按钮会把页面压满；
              但也不能退成纯文字——纯文字的"填入表单"看起来像一句标签，点不动。 */
-          Button({ label: '填入表单', variant: 'standard', onClick: () => applyPreset(p) }),
+          Button({ label: 'Fill the form', variant: 'standard', onClick: () => applyPreset(p) }),
           url ? Button({ icon: 'link', variant: 'subtle', label: '', onClick: () => openUrlAt(url) }) : null
         ]
       ),
       h('div', { class: 'prov-rows' },
-        provField('免费档', pick(p, 'free', '')),
-        provField('额度', pick(p, 'quota', '')),
-        provField('网络', pick(p, 'region', '')),
-        provField('协议', protocol),
-        provField('端点', baseUrl.replace(/^https?:\/\//, ''), { wide: 'all', mono: true }),
-        provField('免费模型', pick(p, 'models', ''), { wide: 'all' })
+        provField('Free tier', pick(p, 'free', '')),
+        provField('Quota', pick(p, 'quota', '')),
+        provField('Network', pick(p, 'region', '')),
+        provField('Protocol', protocol),
+        provField('Endpoint', baseUrl.replace(/^https?:\/\//, ''), { wide: 'all', mono: true }),
+        provField('Free models', pick(p, 'models', ''), { wide: 'all' })
       ),
       note ? h('div', { class: 'prov-note', text: note }) : null
     );
@@ -2229,27 +2229,27 @@ export default function createPage(ctx, options) {
         null,
         providerBrand(id, baseUrl),
         String(pick(pv, 'name', id)),
-        toneTag(enabled ? '已启用' : '已停用', enabled ? 'tone-ok' : 'tone-mute'),
+        toneTag(enabled ? 'Enabled' : 'Disabled', enabled ? 'tone-ok' : 'tone-mute'),
         Toggle({ checked: enabled, onChange: (v) => toggleProvider(id, pv, v) })
       ),
       h('div', { class: 'prov-rows' },
-        provField('端点', baseUrl.replace(/^https?:\/\//, ''), { wide: true, mono: true }),
-        provField('协议', protocol),
-        provField('Key', hasKey ? String(pick(pv, 'apiKeyMasked', '')) : '未填', { mono: true, mute: !hasKey }),
-        provField('模型', models.length ? modelList(models) : '还没有勾选模型', { wide: true, mute: !models.length })
+        provField('Endpoint', baseUrl.replace(/^https?:\/\//, ''), { wide: true, mono: true }),
+        provField('Protocol', protocol),
+        provField('Key', hasKey ? String(pick(pv, 'apiKeyMasked', '')) : 'Not set', { mono: true, mute: !hasKey }),
+        provField('Models', models.length ? modelList(models) : 'No models selected yet', { wide: true, mute: !models.length })
       ),
       h('div', { class: 'gw-inline' },
-        Button({ label: '编辑', variant: 'standard', onClick: () => editProvider(pv) }),
-        Button({ label: '刷新模型', variant: 'subtle', onClick: () => refreshProviderModels(id) }),
-        Button({ label: '删除', variant: 'critical', onClick: () => deleteProvider(id, String(pick(pv, 'name', id))) })
+        Button({ label: 'Edit', variant: 'standard', onClick: () => editProvider(pv) }),
+        Button({ label: 'Refresh models', variant: 'subtle', onClick: () => refreshProviderModels(id) }),
+        Button({ label: 'Delete', variant: 'critical', onClick: () => deleteProvider(id, String(pick(pv, 'name', id))) })
       )
     );
   }
 
   function tierLabel(tier) {
-    if (tier <= 1) return { title: '首选', desc: '额度写明白、注册就能用，先接这几家。' };
-    if (tier === 2) return { title: '可用', desc: '有免费档，但要看网络、协议或只免费一部分模型。' };
-    return { title: '备选', desc: '限速很紧或要付费，留着对照和应急。' };
+    if (tier <= 1) return { title: 'Preferred', desc: 'Clear quota, usable right after signup; start with these.' };
+    if (tier === 2) return { title: 'Available', desc: 'Has a free tier, but it depends on network, protocol, or covers only some models.' };
+    return { title: 'Backup', desc: 'Tightly rate-limited or paid; keep it for comparison and emergencies.' };
   }
 
   function buildProvidersFace() {
@@ -2257,8 +2257,8 @@ export default function createPage(ctx, options) {
     const presets = Array.isArray(pick(state, 'providerPresets', [])) ? pick(state, 'providerPresets', []) : [];
 
     const group = Group({
-      title: '已接入供应商',
-      desc: '加上自己的 Key 之后，免费车道耗尽的请求会回落到这些上游（需在「设置」打开回落开关）。'
+      title: 'Connected providers',
+      desc: 'With your own keys added, requests that exhaust the free lane fall back to these upstreams (turn the fallback switch on in Settings).'
     });
 
     /* 新增这一格和一行供应商卡同高同宽：它不是"另一类东西"，是同一排里的
@@ -2270,11 +2270,11 @@ export default function createPage(ctx, options) {
       h('div', { class: 'prov-head' },
         h('span', { class: 'card-brand prov-addbox', 'aria-hidden': 'true' }, icon('add')),
         h('div', { class: 'prov-ident' },
-          h('span', { class: 'prov-name', text: '新增供应商' }),
-          h('span', { class: 'prov-sub', text: presets.length ? '从下面的预设一键填入端点，或手动填一个兼容端点' : '手动填一个兼容端点' })
+          h('span', { class: 'prov-name', text: 'Add provider' }),
+          h('span', { class: 'prov-sub', text: presets.length ? 'Fill the endpoint from a preset below, or enter a compatible one by hand' : 'Enter a compatible endpoint manually' })
         ),
         h('div', { class: 'card-right is-control' },
-          Button({ label: '新建', variant: 'accent', onClick: () => { draft.provider = emptyProvider(); draft.catalog = null; render(); } })
+          Button({ label: 'New', variant: 'accent', onClick: () => { draft.provider = emptyProvider(); draft.catalog = null; render(); } })
         )
       )
     );
@@ -2286,7 +2286,7 @@ export default function createPage(ctx, options) {
 
     if (!providers.length && !draft.provider) {
       group.body.append(h('div', { class: 'card gw-block' },
-        h('div', { class: 'gw-hint', text: '还没有接入任何供应商。从下面「预设」里选一家填入表单即可。' })));
+        h('div', { class: 'gw-hint', text: 'No provider connected yet. Pick one from the presets below to fill the form.' })));
     }
 
     for (const pv of providers) group.body.append(connectedCard(pv));
@@ -2301,7 +2301,7 @@ export default function createPage(ctx, options) {
       const rows = presets.filter((p) => asNumber(pick(p, 'tier', 1), 1) === t);
       if (!rows.length) continue;
       const meta = tierLabel(t);
-      const g = Group({ title: meta.title + '（' + rows.length + ' 家）', desc: meta.desc });
+      const g = Group({ title: meta.title + '（' + rows.length + ' channels)', desc: meta.desc });
       for (const p of rows) g.body.append(presetCard(p));
       pages.push(g.node);
     }
@@ -2316,16 +2316,16 @@ export default function createPage(ctx, options) {
   /* 「还有多久作废」是这一页的全部价值，所以它写成人话而不是百分比：
      剩余比例要除以一个"总额度寿命"，那个分母上游不给，编一个就是在画假数据。 */
   function remainText(ms, never, channel) {
-    if (never) return isNativeChannel(channel) ? '余额可用 · 未提供精确到期' : '无到期（永久额度）';
+    if (never) return isNativeChannel(channel) ? 'Balance works · no exact expiry given' : 'No expiry (permanent quota)';
     const left = asNumber(ms, 0) - Date.now();
-    if (!ms) return '到期时刻未知';
-    if (left <= 0) return '已到期';
+    if (!ms) return 'Expiry time unknown';
+    if (left <= 0) return 'Expired';
     const days = Math.floor(left / 86400000);
     const hours = Math.floor((left % 86400000) / 3600000);
     const mins = Math.floor((left % 3600000) / 60000);
-    if (days >= 1) return days + ' 天' + (hours ? ' ' + hours + ' 小时' : '') + '后作废';
-    if (hours >= 1) return hours + ' 小时' + (mins ? ' ' + mins + ' 分' : '') + '后作废';
-    return Math.max(1, mins) + ' 分钟后作废';
+    if (days >= 1) return days + ' d' + (hours ? ' ' + hours + ' h' : '') + 'until expiry';
+    if (hours >= 1) return hours + ' h' + (mins ? ' ' + mins + ' min' : '') + 'until expiry';
+    return Math.max(1, mins) + ' min left before it expires';
   }
 
   /* 紧迫度只给药丸，不给进度条：条的填充比例必须有真实分母，而"额度总寿命"
@@ -2415,14 +2415,14 @@ export default function createPage(ctx, options) {
     const cid = String(pick(c, 'id', ''));
     const on = !!pick(c, 'aggregateEnabled', true);
     const button = Button({
-      label: on ? '参与轮换' : '不参与轮换',
+      label: on ? 'In rotation' : 'Not in rotation',
       variant: on ? 'standard' : 'subtle',
       onClick: async () => {
         if (button.disabled) return;
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         try {
-          await saveAggSettings({ channelEnabled: { [cid]: !on } }, '渠道轮换设置未保存');
+          await saveAggSettings({ channelEnabled: { [cid]: !on } }, 'Channel rotation setting not saved');
         } finally {
           button.disabled = false;
           button.removeAttribute('aria-busy');
@@ -2432,7 +2432,7 @@ export default function createPage(ctx, options) {
     button.classList.add('agg-membership-button');
     button.classList.toggle('is-on', on);
     button.setAttribute('aria-pressed', String(on));
-    button.setAttribute('aria-label', String(pick(c, 'name', cid)) + '：' + (on ? '参与轮换，点击退出' : '不参与轮换，点击接入'));
+    button.setAttribute('aria-label', String(pick(c, 'name', cid)) + '：' + (on ? 'In rotation. Click to leave.' : 'Not in rotation. Click to join.'));
     return button;
   }
 
@@ -2474,19 +2474,19 @@ export default function createPage(ctx, options) {
       h('div', { class: 'agg-turn-main' },
         h('div', { class: 'agg-turn-name' },
           h('span', { text: chanTitle(agg, cid, cid) }),
-          unit && unit !== '无' ? toneTag(unit, 'tone-mute') : null,
-          !pick(c, 'wired', true) ? toneTag('未接入轮换', 'tone-mute') : null),
+          unit && unit !== 'None' ? toneTag(unit, 'tone-mute') : null,
+          !pick(c, 'wired', true) ? toneTag('Not in rotation', 'tone-mute') : null),
         h('div', { class: 'agg-turn-sub', text:
-          (accounts ? accounts + ' 个账号' : '没有启用的账号')
+          (accounts ? accounts + ' accounts' : 'No enabled accounts')
           + (note ? '  ·  ' + note : '') })),
       h('div', { class: 'agg-turn-right' },
         /* 三种状态各说一句，而不是合成一句「无在轮换的额度」：读失败是这次探测的问题
            （可能一点「重算临期」就好了），没额度是这一家当前真的没东西可烧。 */
-        !participates ? toneTag('未接入聚合', 'tone-mute') : exp.failed
-          ? toneTag('这次读不到额度', 'tone-warn')
+        !participates ? toneTag('Not aggregated', 'tone-mute') : exp.failed
+          ? toneTag('Couldn\'t read the quota this time', 'tone-warn')
           : exp.any
             ? toneTag(remainText(exp.ms, exp.never, cid), remainTone(exp.ms, exp.never))
-            : toneTag('无在轮换的额度', 'tone-mute'),
+            : toneTag('No quota in rotation', 'tone-mute'),
         h('div', { class: 'agg-turn-move' },
           Button({ icon: 'up', variant: 'subtle', square: true, disabled: idx === 0, onClick: () => move(-1) }),
           Button({ icon: 'down', variant: 'subtle', square: true, disabled: idx === total - 1, onClick: () => move(1) }))));
@@ -2499,14 +2499,14 @@ export default function createPage(ctx, options) {
     const chID = String(pick(cand, 'channel', ''));
     const realID = String(pick(cand, 'realId', ''));
     const realName = String(pick(cand, 'realName', realID));
-    const via = { id: '按模型 ID 匹配', name: '按展示名匹配', patch: '按已确认别名匹配' }[pick(cand, 'via', 'id')] || '按模型 ID 匹配';
+    const via = { id: 'Match by model ID', name: 'Match by display name', patch: 'Match by confirmed alias' }[pick(cand, 'via', 'id')] || 'Match by model ID';
     const price = pick(cand, 'price', null);
     const baseRate = pick(cand, 'creditsRate', null);
     const knownPrice = price !== null && Number.isFinite(Number(price));
-    const priceText = !knownPrice ? '倍率未提供'
+    const priceText = !knownPrice ? 'Multiplier not published'
       : (baseRate !== null && Number.isFinite(Number(baseRate)) && Number(baseRate) !== Number(price)
-        ? '积分倍率 ×' + baseRate + ' → ×' + price + (Number(price) === 0 ? '（免费）' : '')
-        : (Number(price) === 0 ? '免费 · ×0' : '积分倍率 ×' + price));
+        ? 'Credits multiplier ×' + baseRate + ' → ×' + price + (Number(price) === 0 ? '(free)' : '')
+        : (Number(price) === 0 ? 'Free · ×0' : 'Credits multiplier ×' + price));
     const never = !!pick(cand, 'never', false);
     const expiryMs = asNumber(pick(cand, 'expiryMs', 0), 0);
     const eligible = !!pick(cand, 'eligible', false);
@@ -2526,7 +2526,7 @@ export default function createPage(ctx, options) {
         const off = aggregateExcluded(current).filter((k) => k !== (chID + '|' + realID));
         if (!on) off.push(chID + '|' + realID);
         return { excluded: off };
-      }, on ? '已放回备用链' : '已移出备用链');
+      }, on ? 'Back in the fallback chain' : 'Removed from the fallback chain');
     };
 
     /* 停用的那一站仍然占着位次（而不是被删掉）：链断在哪要看得出来，
@@ -2543,21 +2543,21 @@ export default function createPage(ctx, options) {
               /* 这一行的胶囊要说清**为什么**这一站现在不能用：三种原因要用户做的事
                  完全不同（打开开关 / 等额度探测 / 登录）。一律写"不在链上"，读的人
                  会去翻开关，而问题在账号。 */
-              excluded ? toneTag('已停用', 'tone-mute')
-                : !channelEnabled ? toneTag('渠道未接入聚合', 'tone-mute')
-                  : !wired ? toneTag('未接入轮换', 'tone-mute')
-                  : requiresKey ? toneTag('需要渠道 API Key', 'tone-warn')
-                  : readFailed ? toneTag('读不到额度', 'tone-warn')
-                    : !eligible ? toneTag('没有可用账号', 'tone-warn')
+              excluded ? toneTag('Disabled', 'tone-mute')
+                : !channelEnabled ? toneTag('Channel not in aggregation', 'tone-mute')
+                  : !wired ? toneTag('Not in rotation', 'tone-mute')
+                  : requiresKey ? toneTag('Needs a channel API key', 'tone-warn')
+                  : readFailed ? toneTag('Couldn\'t read quota', 'tone-warn')
+                    : !eligible ? toneTag('No usable account', 'tone-warn')
                       : null),
             h('div', { class: 'agg-step-real mono', text: realID, title: realName + ' · ' + via }),
             h('div', { class: 'agg-step-real', text: via + (realName !== realID ? ' · ' + realName : '') }))),
         h('div', { class: 'agg-step-side' },
-          h('span', { class: 'agg-step-price mono', text: priceText, title: knownPrice ? '渠道公布的当前倍率；促销按生效时段计算。不同渠道的积分单位由各渠道定义。' : '渠道未公布积分倍率；按 token 计费的价格不会换算为积分倍率。' }),
+          h('span', { class: 'agg-step-price mono', text: priceText, title: knownPrice ? 'The channel\'s published multiplier; promos count for their window. Each channel defines its own credit unit.' : 'The channel publishes no credits multiplier; token pricing isn\'t converted into one.' }),
           readFailed
-            ? toneTag('这次读不到额度', 'tone-warn')
+            ? toneTag('Couldn\'t read the quota this time', 'tone-warn')
             : toneTag(remainText(expiryMs, never, chID), remainTone(expiryMs, never)),
-          Toggle({ checked: !excluded, onChange: (v) => setOn(v), labelOn: '用', labelOff: '停', showLabel: false }))));
+          Toggle({ checked: !excluded, onChange: (v) => setOn(v), labelOn: 'Use', labelOff: 'Off', showLabel: false }))));
 
     const box = h('div', { class: 'agg-step' + (excluded || !eligible ? ' is-off' : '') + (last ? ' is-last' : '') }, row);
     /* 站与站之间那根连线只在中间出现一次，并写明它代表什么：这条链的全部
@@ -2567,7 +2567,7 @@ export default function createPage(ctx, options) {
     if (!last) {
       box.append(h('div', { class: 'agg-step-elbow' },
         h('span', { class: 'agg-step-elbow-line', 'aria-hidden': 'true' }),
-        index === 0 ? h('span', { class: 'agg-step-elbow-text', text: '不行就换下一站，直到有一站接住' }) : null));
+        index === 0 ? h('span', { class: 'agg-step-elbow-text', text: 'If that fails, move to the next station until one takes it' }) : null));
     }
     return box;
   }
@@ -2584,7 +2584,7 @@ export default function createPage(ctx, options) {
     const opened = !!draft.aggOpen[key];
     const allOff = cands.length > 0 && cands.every((c) => !!pick(c, 'excluded', false));
     const bulk = Button({
-      label: allOff ? '全部启用' : '全部停用',
+      label: allOff ? 'Enable all' : 'Disable all',
       variant: 'subtle',
       disabled: !cands.length,
       onClick: async () => {
@@ -2599,7 +2599,7 @@ export default function createPage(ctx, options) {
             const excluded = new Set(aggregateExcluded(current));
             keys.forEach((candidate) => { if (allOff) excluded.delete(candidate); else excluded.add(candidate); });
             return { excluded: Array.from(excluded) };
-          }, allOff ? '模型全部渠道未能启用' : '模型全部渠道未能停用');
+          }, allOff ? 'Couldn\'t enable every channel for the model' : 'Couldn\'t disable every channel for the model');
         } finally {
           bulk.disabled = !cands.length;
           bulk.removeAttribute('aria-busy');
@@ -2607,8 +2607,8 @@ export default function createPage(ctx, options) {
       }
     });
     bulk.classList.add('agg-model-bulk');
-    bulk.title = (allOff ? '启用' : '停用') + '这个模型的全部渠道候选，不改变渠道总开关';
-    bulk.setAttribute('aria-label', name + '：' + (allOff ? '全部启用' : '全部停用'));
+    bulk.title = (allOff ? 'Enable' : 'Disable') + 'Every channel candidate for this model; the channel master switch isn\'t changed';
+    bulk.setAttribute('aria-label', name + '：' + (allOff ? 'Enable all' : 'Disable all'));
 
     /* 卡头直接把"这一个模型能走哪几家、按什么顺序"画成一条小链：
        名字 → 第 1 站 → → 第 2 站 …。收起状态也能读到"它有几条退路"，
@@ -2624,12 +2624,12 @@ export default function createPage(ctx, options) {
     if (!live.length) {
       /* 链路画不出来时要说清**卡在哪一步**，而不是笼统一句"没有一站能接"：
          没账号、这次读不到额度、被用户停用，是三种要用户做不同事情的处境。 */
-      const why = !cands.length ? '这家还没有上报模型'
-        : cands.some((c) => !!pick(c, 'readFailed', false)) ? '这次读不到额度'
-          : cands.every((c) => !!pick(c, 'excluded', false)) ? '候选已被停用'
-            : cands.every((c) => !pick(c, 'channelEnabled', true)) ? '渠道未接入聚合'
-              : cands.some((c) => !!pick(c, 'requiresKey', false)) ? '需要配置渠道 API Key'
-            : '账号没登录或没有额度';
+      const why = !cands.length ? 'This channel hasn\'t reported models yet'
+        : cands.some((c) => !!pick(c, 'readFailed', false)) ? 'Couldn\'t read the quota this time'
+          : cands.every((c) => !!pick(c, 'excluded', false)) ? 'Candidates are disabled'
+            : cands.every((c) => !pick(c, 'channelEnabled', true)) ? 'Channel not in aggregation'
+              : cands.some((c) => !!pick(c, 'requiresKey', false)) ? 'A channel API key must be configured'
+            : 'The account is signed out or has no quota';
       hops.append(h('span', { class: 'agg-hop is-none', text: why }));
     }
 
@@ -2652,12 +2652,12 @@ export default function createPage(ctx, options) {
            并列摆着反而让人以为哪里对不上。 */
         /* 0 站时左侧那枚胶囊不写原因：原因已经在卡头的小链位置上写了一次，
            这里再写一句只是同一句话排两遍，而两处颜色不同还会让人以为各指一件事。 */
-        live.length > 1 ? toneTag(live.length + ' 站可接', 'tone-ok')
-          : live.length === 1 ? toneTag('单点 · 挂了就没了', 'tone-warn')
-            : toneTag(cands.length ? '0 站可接' : '没有候选',
+        live.length > 1 ? toneTag(live.length + ' stations can connect', 'tone-ok')
+          : live.length === 1 ? toneTag('Single point: if it dies, it\'s gone', 'tone-warn')
+            : toneTag(cands.length ? '0 stations can connect' : 'No candidates',
               cands.length ? 'tone-mute' : 'tone-mute'),
         cands.length > live.length
-          ? toneTag((cands.length - live.length) + ' 条暂不可用', 'tone-mute') : null),
+          ? toneTag((cands.length - live.length) + ' temporarily unavailable', 'tone-mute') : null),
       h('span', { class: 'agg-caret' + (opened ? ' is-open' : '') }, icon('chevronDown')));
 
     const flip = () => {
@@ -2680,12 +2680,12 @@ export default function createPage(ctx, options) {
        "有几列"，而是"这一串是什么"。 */
     const chain = h('div', { class: 'agg-chain' },
       h('div', { class: 'agg-chain-head' },
-        h('span', { class: 'agg-chain-title', text: '备用链' }),
+        h('span', { class: 'agg-chain-title', text: 'Fallback chain' }),
         h('span', { class: 'agg-chain-sub', text: live.length
-          ? '从上往下依次尝试 · 前 ' + live.length + ' 站能接'
+          ? 'Tried top to bottom · first ' + live.length + ' stations can serve'
           : cands.some((c) => !!pick(c, 'readFailed', false))
-            ? '点「重算临期」重读一次；也可以先用这几家直连的模型名'
-            : '先在「供应商」面接入账号，或到「Agent」面登录渠道账号' })));
+            ? 'Click "Recompute expiry" to read once more; you can also use these direct-only model names for now'
+            : 'Connect an account on the Providers page, or sign in to a channel on the Agent page' })));
     cands.forEach((c, i) => chain.append(aggCandidateRow(agg, vm, c, i, cands.length)));
     card.append(chain);
     return card;
@@ -2719,8 +2719,8 @@ export default function createPage(ctx, options) {
   const CHANNEL_ORDER_KEY = '[channels]';
 
   async function saveAggOrder(ids) {
-    const okd = await saveAggSettings({ manualRank: aggregateManualRank(ids) }, '顺序未保存');
-    if (okd) ok('轮换顺序已保存', '手工排过的渠道一律排在没排过的之前。');
+    const okd = await saveAggSettings({ manualRank: aggregateManualRank(ids) }, 'Order not saved');
+    if (okd) ok('Rotation order saved', 'Manually ordered channels always come before unordered ones.');
   }
 
   /* 读改写：只替换渠道级那一格，各虚拟模型自己的位次原样带回去。
@@ -2745,7 +2745,7 @@ export default function createPage(ctx, options) {
       // 逐次基于最新状态修改，连续停用多行时不互相覆盖。
       const payload = typeof patch === 'function' ? patch(draft.aggregate || {}) : patch;
       const res = await gw('aggregate/settings', payload);
-      if (!res.ok) { bad(title || '聚合设置未保存', res.error); return false; }
+      if (!res.ok) { bad(title || 'Aggregate settings not saved', res.error); return false; }
       draft.aggregate = pick(res.data || {}, 'state', draft.aggregate);
       render();
       return true;
@@ -2757,8 +2757,8 @@ export default function createPage(ctx, options) {
 
   async function recheckAggregate() {
     const res = await gw('aggregate/recheck', {});
-    if (!res.ok) { bad('重算临期失败', res.error); return; }
-    ok('临期已重算', '重算了 ' + asNumber(pick(res.data || {}, 'recomputed', 0), 0) + ' 条候选。');
+    if (!res.ok) { bad('Recomputing expiry failed', res.error); return; }
+    ok('Expiry recomputed', 'recalculated ' + asNumber(pick(res.data || {}, 'recomputed', 0), 0) + ' candidates.');
     await loadAggregate();
     render();
   }
@@ -2769,12 +2769,12 @@ export default function createPage(ctx, options) {
     render();
     const res = await gw('aggregate/models/refresh', {});
     draft.aggRefreshing = false;
-    if (!res.ok) { bad('刷新模型失败', res.error); render(); return; }
+    if (!res.ok) { bad('Refreshing models failed', res.error); render(); return; }
     draft.aggregate = pick(res.data || {}, 'state', draft.aggregate);
     const failed = pick(pick(res.data || {}, 'report', {}), 'failed', []);
-    ok('模型目录刷新完成', failed.length
-      ? failed.join('、') + ' 暂时读取失败，已保留原目录。'
-      : '包含需要积分的模型；上游暂不可达时保留已有目录。');
+    ok('Model catalog refreshed', failed.length
+      ? failed.join('、') + ' Reading failed for now; the previous catalog was kept.'
+      : 'Includes models that need credits; keeps the current catalog when the upstream is unreachable.');
     render();
   }
 
@@ -2783,17 +2783,17 @@ export default function createPage(ctx, options) {
     if (!agg) {
       return h('div', { class: 'page-body', style: 'gap:32px' },
         Group({
-          title: '聚合路由',
-          desc: '把同一个真实模型在各渠道的条目归到一个规范名下，按「最快作废的额度先用」自动选渠道。'
+          title: 'Aggregate routing',
+          desc: 'Groups one real model\'s per-channel entries under a canonical name and picks the channel by soonest-expiring quota first.'
         }).node,
         Card({
           icon: 'route',
           width: 'full',
-          title: draft.aggregateError ? '读不到聚合状态' : '正在读取聚合状态',
+          title: draft.aggregateError ? 'Couldn\'t read aggregate state' : 'Reading aggregate state',
           desc: draft.aggregateError
-            ? draft.aggregateError + '  ·  这一面要等网关把 aggregate/state 路由挂上。'
-            : '这一份表随临期变化，和主状态分开取。',
-          right: Button({ label: '重试', variant: 'standard', onClick: async () => { await loadAggregate(); render(); } })
+            ? draft.aggregateError + '  ·  This page waits for the gateway to mount the aggregate/state route.'
+            : 'This table follows expiry changes and is fetched separately from main state.',
+          right: Button({ label: 'Retry', variant: 'standard', onClick: async () => { await loadAggregate(); render(); } })
         }));
     }
 
@@ -2814,32 +2814,32 @@ export default function createPage(ctx, options) {
 
     /* 开关单独一组：它决定的是"要不要这一层"，不是这一层的某条参数。 */
     const top = Group({
-      title: '聚合路由',
+      title: 'Aggregate routing',
       desc: enabled
-        ? '已开启：客户端统一显示聚合模型名；停用的候选不再参与，全部停用的模型会从列表移除。'
-        : '未开启：网关只按各渠道自己的模型名提供服务，不做跨渠道选型。'
+        ? 'On: clients see the aggregate model names; disabled candidates drop out and fully disabled models leave the list.'
+        : 'Off: the gateway serves each channel\'s own model names with no cross-channel selection.'
     });
     top.body.append(Card({
       icon: 'route',
       width: 'full',
-      title: '按临期顺序自动挑渠道',
-      desc: '多家都有额度时，先烧最快作废的那份；没吐出内容才换下一家。',
+      title: 'Pick channels automatically by expiry order',
+      desc: 'With quota on several, burn the soonest-expiring first; switch only if nothing comes back.',
       right: hrow(
-        Toggle({ checked: enabled, onChange: (v) => saveAggSettings({ enabled: v }, '聚合开关未保存') }),
-        Button({ label: draft.aggRefreshing ? '正在刷新…' : '刷新模型', disabled: draft.aggRefreshing, variant: 'subtle', onClick: refreshAggregateModels }),
-        Button({ label: '重算临期', variant: 'subtle', onClick: recheckAggregate })
+        Toggle({ checked: enabled, onChange: (v) => saveAggSettings({ enabled: v }, 'Aggregate toggle not saved') }),
+        Button({ label: draft.aggRefreshing ? 'Refreshing…' : 'Refresh models', disabled: draft.aggRefreshing, variant: 'subtle', onClick: refreshAggregateModels }),
+        Button({ label: 'Recompute expiry', variant: 'subtle', onClick: recheckAggregate })
       )
     }));
 
     /* 关着的时候这几个数字是"打开之后会得到什么"，不是"现在有什 么"。
        不写这一句前缀，页面上会同时出现「未开启」和「5 家参与轮换」，
        读的人只当这两句在打架。 */
-    const lead = enabled ? '' : '打开后：';
+    const lead = enabled ? '' : 'When on: ';
     const counts = [
-      lead + asNumber(pick(totals, 'participatingChannels', pick(totals, 'wiredChannels', 0)), 0) + ' 家接入聚合',
-      asNumber(pick(totals, 'virtualModels', 0), 0) + ' 个规范名',
-      asNumber(pick(totals, 'candidates', 0), 0) + ' 条候选',
-      asNumber(pick(totals, 'expiringSoon', 0), 0) + ' 条三天内作废'
+      lead + asNumber(pick(totals, 'participatingChannels', pick(totals, 'wiredChannels', 0)), 0) + ' channels aggregated',
+      asNumber(pick(totals, 'virtualModels', 0), 0) + ' canonical names',
+      asNumber(pick(totals, 'candidates', 0), 0) + ' candidates',
+      asNumber(pick(totals, 'expiringSoon', 0), 0) + ' items expire within three days'
     ];
     const sumRow = h('div', { class: 'agg-sum' });
     counts.forEach((t, i) => {
@@ -2853,12 +2853,12 @@ export default function createPage(ctx, options) {
        渠道级的先后是支撑它的第二层信息。卡头那条小链就是为了让人不展开也能读到。 */
     if (enabled && virtuals.length) {
       const vmGroup = Group({
-        title: '每个模型的备用链（' + virtuals.length + ' 个）',
-        desc: '可用模型优先，已启用但暂不可用的随后，全部停用的排最后。点开查看各渠道和积分倍率；停用后会同步到已接入客户端。'
+        title: 'Fallback chain per model (' + virtuals.length + ' )',
+        desc: 'Usable models first, enabled-but-unavailable next, fully disabled last. Open one to see its channels and credit multipliers; disabling syncs to connected clients.'
       });
       const search = h('input', { class: 'text-box model-search-input', type: 'search',
-        placeholder: '搜索模型名称、ID 或渠道，例如 WorkBuddy', value: draft.aggQuery,
-        'aria-label': '搜索聚合模型' });
+        placeholder: 'Search model name, ID or channel, e.g. WorkBuddy', value: draft.aggQuery,
+        'aria-label': 'Search aggregate models' });
       const count = h('span', { class: 'model-search-count' });
       const pager = h('div', { class: 'agg-catalog-pager' });
       const results = h('div', { class: 'agg-catalog-results' });
@@ -2874,18 +2874,18 @@ export default function createPage(ctx, options) {
         const size = 30;
         const pages = Math.max(1, Math.ceil(filtered.length / size));
         draft.aggPage = Math.max(0, Math.min(draft.aggPage, pages - 1));
-        count.textContent = filtered.length + ' / ' + virtuals.length + ' 个模型';
+        count.textContent = filtered.length + ' / ' + virtuals.length + ' models';
         pager.replaceChildren(
-          Button({ label: '上一页', variant: 'subtle', disabled: draft.aggPage === 0,
+          Button({ label: 'Previous', variant: 'subtle', disabled: draft.aggPage === 0,
             onClick: () => { draft.aggPage--; paint(); search.scrollIntoView({ block: 'center' }); } }),
-          h('span', { text: '第 ' + (draft.aggPage + 1) + ' / ' + pages + ' 页' }),
-          Button({ label: '下一页', variant: 'subtle', disabled: draft.aggPage + 1 >= pages,
+          h('span', { text: ' ' + (draft.aggPage + 1) + ' / ' + pages + ' ' }),
+          Button({ label: 'Next', variant: 'subtle', disabled: draft.aggPage + 1 >= pages,
             onClick: () => { draft.aggPage++; paint(); search.scrollIntoView({ block: 'center' }); } }));
         results.replaceChildren();
         for (const vm of filtered.slice(draft.aggPage * size, (draft.aggPage + 1) * size)) {
           results.append(aggregateModelCard(agg, vm, order));
         }
-        if (!filtered.length) results.append(h('p', { class: 'muted', text: '没有匹配的模型。' }));
+        if (!filtered.length) results.append(h('p', { class: 'muted', text: 'No matching models.' }));
       };
       search.addEventListener('input', debounce(() => { draft.aggQuery = search.value; draft.aggPage = 0; paint(); }, 90));
       vmGroup.body.append(h('div', { class: 'model-search' },
@@ -2895,16 +2895,16 @@ export default function createPage(ctx, options) {
       pages.push(vmGroup.node);
     } else if (enabled) {
       pages.push(Group({
-        title: '每个模型的备用链',
-        desc: '还没有任何渠道上报模型清单：先在「供应商」面接入，或等账号池拉完目录。'
+        title: 'Fallback chain per model',
+        desc: 'No channel has reported a model list yet: connect on the Providers page, or wait for the account pool to finish its catalog.'
       }).node);
     }
 
     /* 烧掉顺序：渠道级的先后。它解释"上面那些链为什么是这个顺序"。 */
     if (order.length) {
       const turn = Group({
-        title: '渠道的烧掉顺序（' + order.length + ' 家）',
-        desc: '临期升序：越早作废的排越前。手工排过的渠道一律压在没排过的之前——箭头点一次就生效，不会被临期值悄悄覆盖。'
+        title: 'channel burn order (' + order.length + ' channels)',
+        desc: 'Expiry ascending: the soonest to expire comes first. Manually ordered channels always sit above unordered ones; one click on an arrow takes effect and isn\'t silently overwritten by expiry.'
       });
       order.forEach((id, i) => turn.body.append(aggTurnRow(agg, { id }, i, order.length, order)));
       pages.push(turn.node);
@@ -2915,10 +2915,10 @@ export default function createPage(ctx, options) {
     if (channels.length) {
       const idle = channels.filter((c) => !pick(c, 'wired', false));
       const list = Group({
-        title: '渠道与额度（' + channels.length + ' 家）',
+        title: 'Channels and quota (' + channels.length + ' channels)',
         desc: idle.length
-          ? '点击右侧「参与轮换 / 不参与轮换」切换是否接入聚合，账号和直连不受影响。' + idle.length + ' 家尚未接通轮换，状态仍作说明。'
-          : '点击右侧「参与轮换 / 不参与轮换」切换是否接入聚合，账号、直连和逐模型停用记录都会保留。'
+          ? 'Use the "In rotation / Not in rotation" button to join or leave aggregation; accounts and direct use are unaffected.' + idle.length + ' channels aren\'t in rotation yet; the state is informational.'
+          : 'Use "In rotation / Not in rotation" to join or leave aggregation; accounts, direct use and per-model disable records are all kept.'
       });
       for (const c of channels) {
         const wired = !!pick(c, 'wired', false);
@@ -2929,15 +2929,15 @@ export default function createPage(ctx, options) {
           h('div', { class: 'agg-turn-main' },
             h('div', { class: 'agg-turn-name' },
               h('span', { text: String(pick(c, 'name', pick(c, 'id', ''))) }),
-              String(pick(c, 'creditUnit', '')) && String(pick(c, 'creditUnit', '')) !== '无'
+              String(pick(c, 'creditUnit', '')) && String(pick(c, 'creditUnit', '')) !== 'None'
                 ? toneTag(String(pick(c, 'creditUnit', '')), 'tone-mute') : null),
             h('div', { class: 'agg-turn-sub', text: [String(pick(c, 'vendor', '')),
-              asNumber(pick(c, 'accounts', 0), 0) + ' 个账号',
+              asNumber(pick(c, 'accounts', 0), 0) + ' accounts',
               String(pick(c, 'note', ''))].filter(Boolean).join('  ·  ') })),
           h('div', { class: 'agg-turn-right' },
             wired && pick(c, 'routable', true)
               ? aggregateMembershipButton(c)
-              : toneTag(wired ? '只能读额度' : '仅直连', 'tone-mute'))));
+              : toneTag(wired ? 'Quota only' : 'Direct only', 'tone-mute'))));
       }
       pages.push(list.node);
     }
@@ -2948,26 +2948,26 @@ export default function createPage(ctx, options) {
   async function pullProviderModels() {
     const p = draft.provider;
     if (!p) return;
-    if (!p.baseUrl) { bad('先填 Base URL', '拉取模型列表需要端点地址。'); return; }
+    if (!p.baseUrl) { bad('Fill in the base URL first', 'Fetching the model list needs an endpoint address.'); return; }
     const res = await gw('providers/models', {
       id: p.id, baseUrl: p.baseUrl,
       apiKey: p.apiKey || undefined,
       protocol: p.protocol, save: false
     });
-    if (!res.ok) { bad('拉取模型失败', res.error); return; }
+    if (!res.ok) { bad('Fetching models failed', res.error); return; }
     const d = res.data || {};
     draft.catalog = Array.isArray(pick(d, 'catalog', [])) ? pick(d, 'catalog', []) : [];
     const recommended = Array.isArray(pick(d, 'recommended', [])) ? pick(d, 'recommended', []) : [];
     if (!p.models.length || p.id === '') p.models = recommended.slice();
-    ok('拉到 ' + draft.catalog.length + ' 个模型', recommended.length
-      ? '已按推荐勾选 ' + recommended.length + ' 个，可以再手动调整。' : '请勾选要暴露的模型。');
+    ok('fetched ' + draft.catalog.length + ' models', recommended.length
+      ? 'Selected by recommendation ' + recommended.length + ' , and you can still adjust them.' : 'Select the models to expose.');
     render();
   }
 
   async function saveProvider() {
     const p = draft.provider;
     if (!p) return;
-    if (!p.name || !p.baseUrl) { bad('名称和 Base URL 都要填', ''); return; }
+    if (!p.name || !p.baseUrl) { bad('Both the name and the base URL are required', ''); return; }
     const body = {
       id: p.id, name: p.name, baseUrl: p.baseUrl, protocol: p.protocol,
       enabled: p.enabled, models: p.models
@@ -2975,12 +2975,12 @@ export default function createPage(ctx, options) {
     if (p.apiKey) body.apiKey = p.apiKey;
     if (draft.catalog) body.catalog = draft.catalog;
     const res = await gw('providers', body);
-    if (!res.ok) { bad('供应商未保存', res.error); return; }
+    if (!res.ok) { bad('Provider not saved', res.error); return; }
     draft.provider = null;
     draft.catalog = null;
     await load();
     render();
-    ok('供应商已保存', String(pick(res.data || {}, 'id', '')) || '已写入网关');
+    ok('Provider saved', String(pick(res.data || {}, 'id', '')) || 'Written to the gateway');
   }
 
   async function toggleProvider(id, pv, enabled) {
@@ -2988,28 +2988,28 @@ export default function createPage(ctx, options) {
       id, name: String(pick(pv, 'name', '')), baseUrl: String(pick(pv, 'baseUrl', '')),
       protocol: String(pick(pv, 'protocol', 'openai')), enabled: !!enabled
     });
-    if (!res.ok) { bad('状态未保存', res.error); await load(); render(); return; }
+    if (!res.ok) { bad('Status not saved', res.error); await load(); render(); return; }
     await load();
     render();
   }
 
   async function refreshProviderModels(id) {
     const res = await gw('providers/models', { id });
-    if (!res.ok) { bad('刷新模型失败', res.error); return; }
+    if (!res.ok) { bad('Refreshing models failed', res.error); return; }
     const d = res.data || {};
-    ok('模型已刷新', '保留 ' + asNumber(pick(d, 'models', []).length, 0) + ' 个仍在线的勾选');
+    ok('Models refreshed', 'Keep ' + asNumber(pick(d, 'models', []).length, 0) + ' selections still online');
     await load();
     render();
   }
 
   async function deleteProvider(id, name) {
-    const yes = await confirmDialog('删除供应商', '将删除「' + name + '」及其模型勾选，网关会立刻停止为它提供服务。');
+    const yes = await confirmDialog('Delete provider', 'Will delete "' + name + '" and its model selections; the gateway stops serving it at once.');
     if (!yes) return;
     const res = await gw('providers/delete', { id });
-    if (!res.ok) { bad('删除失败', res.error); return; }
+    if (!res.ok) { bad('Delete failed', res.error); return; }
     await load();
     render();
-    ok('已删除', name);
+    ok('Deleted', name);
   }
 
   /* ------------------------------------------------------------ 面：联网 */
@@ -3042,32 +3042,32 @@ export default function createPage(ctx, options) {
     const singbox = pick(subs, 'singbox', {}) || {};
     const nodes = Array.isArray(pick(singbox, 'nodes', [])) ? pick(singbox, 'nodes', []) : [];
 
-    const proxy = Group({ title: '出口与代理', desc: '这里决定网关的请求从哪个 IP 出去，也就决定了免费额度的归属。' });
+    const proxy = Group({ title: 'Egress and proxy', desc: 'This decides which IP the gateway\'s requests leave from, and so who owns the free quota.' });
 
     proxy.body.append(Card({
       icon: 'radar',
-      title: '当前出口',
+      title: 'Current egress',
       desc: (egress.ip
-        ? egress.ip + (egress.country ? '（' + egress.country + '）' : '') + '  ·  模式 ' + String(pick(settings, 'proxyMode', 'env'))
-        : (probedIp ? '本轮测到 ' + probedIp + '  ·  尚未写入网关状态' : '还没探测到出口 IP')),
-      right: Button({ label: '重新探测', variant: 'subtle', onClick: () => testProxy() })
+        ? egress.ip + (egress.country ? '（' + egress.country + '）' : '') + '  ·  Mode ' + String(pick(settings, 'proxyMode', 'env'))
+        : (probedIp ? 'measured this round ' + probedIp + '  ·  Not written to gateway state yet' : 'No egress IP probed yet')),
+      right: Button({ label: 'Probe again', variant: 'subtle', onClick: () => testProxy() })
     }));
 
     proxy.body.append(Card({
       icon: 'route',
-      title: '代理模式',
-      desc: 'custom 要填地址；rotate 由订阅轮换决定出口，需要先配好订阅。',
+      title: 'Proxy mode',
+      desc: 'custom needs an address; rotate takes its egress from subscription rotation, so set the subscription up first.',
       right: Combo({
         options: PROXY_MODES,
         value: String(pick(settings, 'proxyMode', 'env')),
-        onChange: (v) => setSetting('proxyMode', v, '代理模式未保存')
+        onChange: (v) => setSetting('proxyMode', v, 'Proxy mode not saved')
       })
     }));
 
     proxy.body.append(Card({
       icon: 'link',
-      title: '自定义代理地址',
-      desc: '仅在模式为「自定义代理」时生效，形如 http://127.0.0.1:7890 或 socks5://…',
+      title: 'Custom proxy address',
+      desc: 'Only applies in Custom proxy mode, e.g. http://127.0.0.1:7890 or socks5://…',
       width: 'full',
       right: hrow(
         textField({
@@ -3075,9 +3075,9 @@ export default function createPage(ctx, options) {
           placeholder: 'http://127.0.0.1:7890',
           width: 260,
           mono: true,
-          onChange: (v) => setSetting('proxyUrl', v, '代理地址未保存')
+          onChange: (v) => setSetting('proxyUrl', v, 'Proxy address not saved')
         }),
-        Button({ label: '测试', variant: 'standard', onClick: () => testProxy() })
+        Button({ label: 'Test', variant: 'standard', onClick: () => testProxy() })
       )
     }));
 
@@ -3085,25 +3085,25 @@ export default function createPage(ctx, options) {
       const t = draft.proxyTest;
       proxy.body.append(Card({
         icon: t.ok ? 'check' : 'warning',
-        title: t.ok ? '代理可用' : '代理不通',
-        desc: (t.latencyMs != null ? '延迟 ' + t.latencyMs + 'ms  ·  ' : '')
+        title: t.ok ? 'Proxy works' : 'Proxy unreachable',
+        desc: (t.latencyMs != null ? 'Latency ' + t.latencyMs + 'ms  ·  ' : '')
           + (t.status ? 'HTTP ' + t.status + '  ·  ' : '')
-          + (t.egressIP ? '出口 ' + t.egressIP + (t.egressCountry ? '（' + t.egressCountry + '）' : '') : '')
+          + (t.egressIP ? 'Egress ' + t.egressIP + (t.egressCountry ? '（' + t.egressCountry + '）' : '') : '')
           + (t.error ? t.error : '')
       }));
     }
 
     proxy.body.append(Card({
       icon: 'globe',
-      title: '向上游暴露地区',
-      desc: '把本机地区带给上游，部分模型按地区开放。',
+      title: 'Reveal region to upstream',
+      desc: 'Send this machine\'s region upstream; some models open by region.',
       right: Toggle({
         checked: !!pick(settings, 'exposeRegion', false),
-        onChange: (v) => setSetting('exposeRegion', v, '地区暴露未保存')
+        onChange: (v) => setSetting('exposeRegion', v, 'Region setting not saved')
       })
     }));
 
-    const subGroup = Group({ title: '订阅轮换', desc: 'sing-box 侧车把订阅里的节点变成可轮换的本地出口，一次请求换一个 IP。' });
+    const subGroup = Group({ title: 'Subscription rotation', desc: 'The sing-box sidecar turns subscription nodes into rotatable local egresses, one IP per request.' });
 
     subGroup.body.append(h('div', { class: 'card gw-block' },
       (() => {
@@ -3111,8 +3111,8 @@ export default function createPage(ctx, options) {
         const wrap = h('div', { class: 'gw-form' });
         wrap.append(h('div', { class: 'gw-inline', style: 'justify-content:space-between' },
           h('div', { class: 'gw-form-row' },
-            h('div', { class: 'gw-label', text: '启用订阅轮换' }),
-            h('div', { class: 'gw-hint', text: '开启后会立刻抓取一次并启动侧车。' })),
+            h('div', { class: 'gw-label', text: 'Enable subscription rotation' }),
+            h('div', { class: 'gw-hint', text: 'Turning this on fetches once and starts the sidecar immediately.' })),
           Toggle({
             checked: s.enabled,
             onChange: (v) => { s.enabled = v; saveSubs(); }
@@ -3121,12 +3121,12 @@ export default function createPage(ctx, options) {
 
         s.items.forEach((it, i) => {
           wrap.append(h('div', { class: 'gw-inline' },
-            textField({ value: it.name, placeholder: '名称（可留空）', width: 120,
+            textField({ value: it.name, placeholder: 'Name (optional)', width: 120,
               onChange: (v) => { it.name = v; } }),
-            textField({ value: it.url, placeholder: '订阅地址（http / https / 直接节点）', width: 320, mono: true,
+            textField({ value: it.url, placeholder: 'Subscription address (http / https / direct node)', width: 320, mono: true,
               onChange: (v) => { it.url = v; } }),
             Toggle({ checked: it.enabled, onChange: (v) => { it.enabled = v; } }),
-            Button({ label: '移除', variant: 'subtle', onClick: () => {
+            Button({ label: 'Remove', variant: 'subtle', onClick: () => {
               s.items.splice(i, 1);
               if (!s.items.length) s.items.push({ id: '', name: '', url: '', enabled: true });
               render();
@@ -3135,12 +3135,12 @@ export default function createPage(ctx, options) {
         });
 
         wrap.append(h('div', { class: 'gw-inline' },
-          Button({ label: '再加一条', variant: 'subtle', icon: 'add', onClick: () => {
+          Button({ label: 'Add another', variant: 'subtle', icon: 'add', onClick: () => {
             s.items.push({ id: '', name: '', url: '', enabled: true });
             render();
           } }),
-          Button({ label: '保存订阅', variant: 'accent', onClick: saveSubs }),
-          Button({ label: '重新抓取', variant: 'standard', icon: 'sync', onClick: refreshSubs })
+          Button({ label: 'Save subscription', variant: 'accent', onClick: saveSubs }),
+          Button({ label: 'Fetch again', variant: 'standard', icon: 'sync', onClick: refreshSubs })
         ));
         return wrap;
       })()
@@ -3148,15 +3148,15 @@ export default function createPage(ctx, options) {
 
     subGroup.body.append(Card({
       icon: 'shuffle',
-      title: 'sing-box 侧车',
-      desc: (pick(singbox, 'running', false) ? '运行中' : '未运行')
-        + '  ·  ' + nodes.length + ' 个节点，' + asNumber(pick(singbox, 'alive', 0), 0) + ' 个存活'
-        + (pick(singbox, 'version', '') ? '  ·  版本 ' + String(pick(singbox, 'version', '')) : '')
-        + (pick(singbox, 'lastErr', '') ? '  ·  上次错误：' + String(pick(singbox, 'lastErr', '')) : ''),
+      title: 'sing-box sidecar',
+      desc: (pick(singbox, 'running', false) ? 'Running' : 'Not running')
+        + '  ·  ' + nodes.length + ' nodes, ' + asNumber(pick(singbox, 'alive', 0), 0) + ' alive'
+        + (pick(singbox, 'version', '') ? '  ·  Version ' + String(pick(singbox, 'version', '')) : '')
+        + (pick(singbox, 'lastErr', '') ? '  ·  Last error: ' + String(pick(singbox, 'lastErr', '')) : ''),
       expandable: nodes.length > 0,
       right: hrow(
-        Button({ label: '指定路径', variant: 'subtle', onClick: pickSingBoxPath }),
-        Button({ label: '自动下载', variant: 'subtle', onClick: downloadSingBox })
+        Button({ label: 'Custom path', variant: 'subtle', onClick: pickSingBoxPath }),
+        Button({ label: 'Download automatically', variant: 'subtle', onClick: downloadSingBox })
       ),
       content: (() => {
         const box = h('div', { class: 'row-list' });
@@ -3169,9 +3169,9 @@ export default function createPage(ctx, options) {
                 + (pick(n, 'country', '') ? '  ·  ' + String(pick(n, 'country', '')) : '')
                 + (pick(n, 'ip', '') ? '  ·  ' + String(pick(n, 'ip', '')) : '')
                 + (asNumber(pick(n, 'latencyMs', 0), 0) ? '  ·  ' + asNumber(pick(n, 'latencyMs', 0), 0) + 'ms' : '')
-                + (pick(n, 'port', 0) ? '  ·  本地端口 ' + asNumber(pick(n, 'port', 0), 0) : '') })
+                + (pick(n, 'port', 0) ? '  ·  Local port ' + asNumber(pick(n, 'port', 0), 0) : '') })
             ),
-            toneTag(alive ? '存活' : '不可用', alive ? 'tone-ok' : 'tone-bad')
+            toneTag(alive ? 'alive' : 'Unavailable', alive ? 'tone-ok' : 'tone-bad')
           ));
         }
         return box;
@@ -3180,8 +3180,8 @@ export default function createPage(ctx, options) {
 
     subGroup.body.append(Card({
       icon: 'terminal',
-      title: 'sing-box 路径',
-      desc: String(pick(singbox, 'path', '')) || '（没有指定，自动下载会放到网关数据目录）'
+      title: 'sing-box path',
+      desc: String(pick(singbox, 'path', '')) || '(not specified; automatic downloads go to the gateway data directory)'
     }));
 
     return h('div', { class: 'page-body', style: 'gap:32px' }, proxy.node, subGroup.node);
@@ -3214,39 +3214,39 @@ export default function createPage(ctx, options) {
       .filter((it) => String(it.url || '').trim() !== '')
       .map((it) => ({ id: it.id, name: it.name, url: it.url.trim(), enabled: !!it.enabled }));
     const res = await gw('subs/save', { enabled: !!s.enabled, items });
-    if (!res.ok) { bad('订阅未保存', res.error); return; }
+    if (!res.ok) { bad('Subscription not saved', res.error); return; }
     draft.subs = null;
     await load();
     render();
-    ok('订阅已保存', s.enabled ? '正在抓取并启动侧车，稍后刷新看节点。' : '轮换已关闭。');
+    ok('Subscription saved', s.enabled ? 'Fetching and starting the sidecar; refresh shortly to see nodes.' : 'Rotation is off.');
     if (s.enabled) setTimeout(() => { load().then(render); }, 3000);
   }
 
   async function refreshSubs() {
     const res = await gw('subs/refresh', {});
-    if (!res.ok) { bad('重新抓取失败', res.error); return; }
-    ok('已开始重新抓取', '抓取 → 解析 → 重启侧车 → 探测，大约十几秒。');
+    if (!res.ok) { bad('Fetching again failed', res.error); return; }
+    ok('Fetching again', 'Fetch → parse → restart sidecar → probe; about ten-odd seconds.');
     setTimeout(() => { load().then(render); }, 4000);
   }
 
   async function pickSingBoxPath() {
-    const picked = await host(M.pickOpen, { prompt: '选择 sing-box.exe' });
-    if (!picked.ok) { bad('无法选择文件', picked.error || ''); return; }
+    const picked = await host(M.pickOpen, { prompt: 'Choose sing-box.exe' });
+    if (!picked.ok) { bad('Couldn\'t pick a file', picked.error || ''); return; }
     const d = picked.data || {};
     if (d.canceled) return;
     const res = await gw('subs/singbox', { path: String(d.path || '') });
-    if (!res.ok) { bad('路径未保存', res.error); return; }
+    if (!res.ok) { bad('Path not saved', res.error); return; }
     await load();
     render();
-    ok('已指定 sing-box', tail(d.path, 60));
+    ok('sing-box specified', tail(d.path, 60));
   }
 
   async function downloadSingBox() {
-    const yes = await confirmDialog('下载 sing-box', '会从官方发布页下载当前平台版本到网关数据目录。');
+    const yes = await confirmDialog('Download sing-box', 'Downloads this platform\'s build from the official releases page into the gateway data directory.');
     if (!yes) return;
     const res = await gw('subs/singbox', { download: true });
-    if (!res.ok) { bad('下载失败', res.error); return; }
-    ok('已开始下载', '完成后重新抓取订阅即可启动侧车。');
+    if (!res.ok) { bad('Download failed', res.error); return; }
+    ok('Download started', 'Once done, fetch the subscription again to start the sidecar.');
   }
 
   /* ------------------------------------------------------------ 面：Agent */
@@ -3270,8 +3270,8 @@ export default function createPage(ctx, options) {
 
     const aggregateOn = !!pick(settings, 'aggregateEnabled', false);
     const group = Group({
-      title: 'Agent 接入',
-      desc: '打开后对应 Agent 的配置文件里出现网关的供应商；改动前会先备份，关掉就还原。'
+      title: 'Agent injection',
+      desc: 'Turning this on adds the gateway\'s provider to that agent\'s config file; it backs up first and restores when turned off.'
     });
 
     /* 注入进 Agent 的那张清单随聚合开关变：开着时只剩聚合规范名，关掉才逐家
@@ -3280,14 +3280,14 @@ export default function createPage(ctx, options) {
     group.body.append(Card({
       icon: 'route',
       width: 'full',
-      title: aggregateOn ? '注入给 Agent 的是聚合规范名' : '注入给 Agent 的是逐家模型',
+      title: aggregateOn ? 'Agents get the aggregate canonical names' : 'Agents get the per-provider models',
       desc: aggregateOn
-        ? '聚合开着：Agent 的选择器里只有 aggregate/auto 与各聚合规范名，'
-          + '供应商的真实 id 不再单独列出。关掉聚合后恢复逐家列出。'
-        : '聚合关掉：每个供应商的每个模型各自一条，Agent 的选择器按家逐一列出。'
-          + '打开聚合后只会留下聚合规范名。',
+        ? 'Aggregation on: agent pickers show only aggregate/auto and the aggregate canonical names,'
+          + 'Real provider ids are no longer listed separately. Turning aggregation off lists them again.'
+        : 'Aggregation off: one entry per model per provider, and agent pickers list them provider by provider.'
+          + 'With aggregation on, only aggregate canonical names remain.',
       right: hrow(Button({
-        label: '去聚合面',
+        label: 'Go to Aggregate',
         variant: 'subtle',
         icon: 'route',
         onClick: () => { if (ctx.navigate) ctx.navigate('gw:aggregate'); }
@@ -3295,7 +3295,7 @@ export default function createPage(ctx, options) {
     }));
 
     if (!agents.length) {
-      group.body.append(Card({ icon: 'info', title: '没有检测到可接入的 Agent', desc: '' }));
+      group.body.append(Card({ icon: 'info', title: 'No agent to inject into was detected', desc: '' }));
     }
 
     for (const a of agents) {
@@ -3314,7 +3314,7 @@ export default function createPage(ctx, options) {
         brand: id,
         icon: 'profile',
         title: name + (version ? '  ' + version : ''),
-        desc: (detail || (installed ? '已检测到配置文件' : '未安装'))
+        desc: (detail || (installed ? 'Config file detected' : 'Not installed'))
           + (warn ? '  ·  ' + warn : ''),
         right: Toggle({
           checked: enabled,
@@ -3324,13 +3324,13 @@ export default function createPage(ctx, options) {
         expandable: installed,
         content: key ? (() => {
           const box = h('div', { class: 'row-list', style: 'gap:8px' });
-          box.append(h('div', { class: 'gw-label', text: '这个 Agent 独立使用的 Key' }));
+          box.append(h('div', { class: 'gw-label', text: 'The key this agent uses on its own' }));
           box.append(h('div', { class: 'gw-inline' },
             h('span', { class: 'gw-hint mono', style: 'flex:1', text: tail(key, 24) }),
-            Button({ label: '复制', variant: 'subtle', onClick: () => copyText(key, name + ' 的 Key 已复制') })
+            Button({ label: 'Copy', variant: 'subtle', onClick: () => copyText(key, name + ' \'s key copied') })
           ));
           box.append(h('div', { class: 'gw-hint',
-            text: 'Agent 用这条 Key 访问网关时，用量会单独记在它名下，方便分辨是谁在花额度。' }));
+            text: 'Usage through this key is booked under the agent\'s name, so you can tell who spends the quota.' }));
           return box;
         })() : null
       }));
@@ -3340,56 +3340,56 @@ export default function createPage(ctx, options) {
     const wb = draft.wb;
     const wbOn = !!pick(settings, 'workBuddyEnabled', false);
     const wbGroup = Group({
-      title: 'WorkBuddy 账号渠道',
-      desc: '账号登录与模型接入分别控制：登录后仍需开启下方开关，模型才会进入聚合和客户端。'
+      title: 'WorkBuddy account channel',
+      desc: 'Sign-in and model injection are separate: after signing in, turn the switch below on before models reach aggregation and clients.'
     });
 
     wbGroup.body.append(Card({
       brand: 'workbuddy',
       icon: 'profile',
-      title: '启用 WorkBuddy 渠道',
-      desc: '关闭后这批模型从所有选择器里消失，账号本身不会被清掉。',
+      title: 'Enable the WorkBuddy channel',
+      desc: 'Turning this off removes these models from every picker; the accounts themselves stay.',
       right: Toggle({
         checked: wbOn,
-        onChange: (v) => setSetting('workBuddyEnabled', v, 'WorkBuddy 开关未保存')
+        onChange: (v) => setSetting('workBuddyEnabled', v, 'WorkBuddy toggle not saved')
       })
     }));
 
     if (!wb) {
       wbGroup.body.append(Card({
         icon: 'sync',
-        title: '读取账号状态',
-        desc: '登录态不在 state 里，点一次去网关拿。',
-        right: Button({ label: '读取', variant: 'subtle', onClick: () => { loadWorkBuddy().then(render); } })
+        title: 'Reading account status',
+        desc: 'The session isn\'t in state; click once to fetch it from the gateway.',
+        right: Button({ label: 'Read', variant: 'subtle', onClick: () => { loadWorkBuddy().then(render); } })
       }));
     } else if (wb.error) {
-      wbGroup.body.append(Card({ icon: 'warning', title: '读取失败', desc: String(wb.error) }));
+      wbGroup.body.append(Card({ icon: 'warning', title: 'Read failed', desc: String(wb.error) }));
     } else {
       const logged = !!pick(wb, 'loggedIn', false);
       wbGroup.body.append(Card({
         brand: 'workbuddy',
         icon: logged ? 'check' : 'profile',
-        title: logged ? '已登录 · ' + (wbOn ? '模型接入已开启' : '模型接入已关闭') + (pick(wb, 'nickname', '') ? '：' + String(pick(wb, 'nickname', '')) : '') : '未登录',
+        title: logged ? 'Signed in · ' + (wbOn ? 'Model injection is on' : 'Model injection is off') + (pick(wb, 'nickname', '') ? '：' + String(pick(wb, 'nickname', '')) : '') : 'Not signed in',
         desc: logged
-          ? '到期 ' + stamp(pick(wb, 'expiresAtMs', 0))
-            + (pick(wb, 'lastActivityDate', '') ? '  ·  最近活跃 ' + String(pick(wb, 'lastActivityDate', '')) : '')
-            + (pick(wb, 'credits', '') ? '  ·  额度 ' + String(pick(wb, 'credits', '')) : '')
+          ? 'expiry ' + stamp(pick(wb, 'expiresAtMs', 0))
+            + (pick(wb, 'lastActivityDate', '') ? '  ·  Last active ' + String(pick(wb, 'lastActivityDate', '')) : '')
+            + (pick(wb, 'credits', '') ? '  ·  Quota ' + String(pick(wb, 'credits', '')) : '')
             + (pick(wb, 'detail', '') ? '  ·  ' + String(pick(wb, 'detail', '')) : '')
-          : '还没有登录。点右侧在默认浏览器里打开授权页。',
+          : 'Not signed in yet. Use the button on the right to open the authorization page in your default browser.',
         right: hrow(
           logged
-            ? Button({ label: '退出', variant: 'critical', onClick: wbLogout })
-            : Button({ label: '登录', variant: 'accent', onClick: wbLogin }),
-          logged ? null : Button({ label: '刷新状态', variant: 'subtle', onClick: () => { loadWorkBuddy().then(render); } })
+            ? Button({ label: 'Sign out', variant: 'critical', onClick: wbLogout })
+            : Button({ label: 'Sign in', variant: 'accent', onClick: wbLogin }),
+          logged ? null : Button({ label: 'Refresh status', variant: 'subtle', onClick: () => { loadWorkBuddy().then(render); } })
         )
       }));
 
       if (logged) {
         wbGroup.body.append(Card({
           icon: 'sync',
-          title: '推进登录 / 刷新',
-          desc: '登录流程每点一次推进一步；已登录时用来刷新额度读数。',
-          right: Button({ label: '推进一步', variant: 'subtle', onClick: wbPoll })
+          title: 'Advance sign-in / refresh',
+          desc: 'Each click advances the sign-in one step; when signed in it refreshes the quota reading.',
+          right: Button({ label: 'Advance one step', variant: 'subtle', onClick: wbPoll })
         }));
       }
     }
@@ -3399,33 +3399,33 @@ export default function createPage(ctx, options) {
          留着会让用户以为必须装 IDE 才能用，而他现在可以在渠道面自己登录。 */
     const q = draft.qoder;
     const qGroup = Group({
-      title: 'Qoder 转发层',
-      desc: '渠道面登录后由这里把模型接进目录；IDE 里那份缓存只是没登录过时的兜底。'
+      title: 'Qoder relay layer',
+      desc: 'Signing in on the Channels page is what pulls models into the catalog; the IDE\'s cache is only a fallback before that.'
     });
     if (!q) {
       qGroup.body.append(Card({
         icon: 'sync',
-        title: '读取 Qoder 状态',
-        desc: '转发层是否在跑、有没有可用凭据、接了几个模型，都要问网关。',
-        right: Button({ label: '读取', variant: 'subtle', onClick: () => { loadQoder().then(render); } })
+        title: 'Read Qoder status',
+        desc: 'Whether the relay runs, whether credentials work and how many models are wired all come from the gateway.',
+        right: Button({ label: 'Read', variant: 'subtle', onClick: () => { loadQoder().then(render); } })
       }));
     } else if (q.error) {
-      qGroup.body.append(Card({ icon: 'warning', title: '读取失败', desc: String(q.error) }));
+      qGroup.body.append(Card({ icon: 'warning', title: 'Read failed', desc: String(q.error) }));
     } else {
       const models = Array.isArray(pick(q, 'models', [])) ? pick(q, 'models', []) : [];
       qGroup.body.append(Card({
         brand: 'qoder',
         icon: 'profile',
-        title: (pick(q, 'running', false) ? '转发层运行中' : '转发层未运行')
-          + (pick(q, 'loggedIn', false) ? '，凭据可用' : '，没有可用凭据'),
+        title: (pick(q, 'running', false) ? 'Relay layer running' : 'Relay layer not running')
+          + (pick(q, 'loggedIn', false) ? ', credentials work' : ', no usable credentials'),
         desc: String(pick(q, 'detail', ''))
-          + (pick(q, 'providerWired', false) ? '  ·  已接入网关目录' : '  ·  未接入')
-          + (models.length ? '  ·  ' + models.length + ' 个模型' : ''),
+          + (pick(q, 'providerWired', false) ? '  ·  In the gateway catalog' : '  ·  Not connected')
+          + (models.length ? '  ·  ' + models.length + ' models' : ''),
         right: hrow(
-          Button({ label: '重新探测', variant: 'subtle', onClick: () => { loadQoder().then(render); } }),
+          Button({ label: 'Probe again', variant: 'subtle', onClick: () => { loadQoder().then(render); } }),
           /* 入口直接指向渠道面那一行的「登录」：这一面不重复实现登录，
              只负责把人送到真正能动手的那一处。 */
-          Button({ label: '去登录', variant: 'subtle', onClick: () => {
+          Button({ label: 'Sign in', variant: 'subtle', onClick: () => {
             if (ctx.navigate) ctx.navigate('gw:channels');
           } })
         )
@@ -3438,7 +3438,7 @@ export default function createPage(ctx, options) {
   async function setAgent(id, enabled) {
     const res = await gw('agent/' + encodeURIComponent(id) + '/' + (enabled ? 'enable' : 'disable'), {});
     if (!res.ok) {
-      bad((enabled ? '开启' : '关闭') + '失败', res.error);
+      bad((enabled ? 'On' : 'Close') + 'Failed', res.error);
       await load();
       render();
       return;
@@ -3449,8 +3449,8 @@ export default function createPage(ctx, options) {
 
   async function wbLogin() {
     const res = await gw('workbuddy/login/start', {});
-    if (!res.ok) { bad('登录未开始', res.error); return; }
-    ok('授权页已在默认浏览器打开', '授权完成后点「推进一步」把登录态写回网关。');
+    if (!res.ok) { bad('Sign-in didn\'t start', res.error); return; }
+    ok('The authorization page is open in your default browser', 'After authorizing, click "Advance one step" to write the session back to the gateway.');
     await loadWorkBuddy();
     render();
   }
@@ -3458,7 +3458,7 @@ export default function createPage(ctx, options) {
   async function wbPoll() {
     const res = await gw('workbuddy/login/poll');
     if (!res.ok) {
-      bad('推进登录失败', res.error);
+      bad('Advancing the sign-in failed', res.error);
       await loadWorkBuddy();
       render();
       return;
@@ -3466,20 +3466,20 @@ export default function createPage(ctx, options) {
     const st = String(pick(res.data || {}, 'state', ''));
     await loadWorkBuddy();
     render();
-    if (st === 'ok') ok('账号已登录', '这一批模型已经进入目录，已开启的 Agent 会自动重新注入。');
-    else ok('等待授权', '当前状态：' + (st || 'pending') + '。授权完成后要退出浏览器再回来点一次。');
+    if (st === 'ok') ok('Account signed in', 'These models are in the catalog; enabled agents get re-injected automatically.');
+    else ok('Waiting for approval', 'Current state: ' + (st || 'pending') + '. After authorizing, leave the browser and click here once more.');
   }
 
   async function wbLogout() {
-    const yes = await confirmDialog('退出 WorkBuddy', '账号会从网关里清掉，这批模型立刻退出目录。');
+    const yes = await confirmDialog('Sign out of WorkBuddy', 'The accounts are removed from the gateway and these models leave the catalog at once.');
     if (!yes) return;
     const res = await gw('workbuddy/logout', {});
-    if (!res.ok) { bad('退出失败', res.error); return; }
+    if (!res.ok) { bad('Sign-out failed', res.error); return; }
     draft.wb = null;
     await load();
     await loadWorkBuddy();
     render();
-    ok('已退出账号', '');
+    ok('Signed out of the account', '');
   }
 
   /* ------------------------------------------------------------ 面：日志 / 设置 */
@@ -3492,104 +3492,104 @@ export default function createPage(ctx, options) {
     const settings = pick(state, 'settings', {}) || {};
     const cats = pick(settings, 'logCategories', {}) || {};
 
-    const settingsGroup = Group({ title: '模型与请求', desc: '这些是网关每一轮请求的默认值。' });
+    const settingsGroup = Group({ title: 'Models and requests', desc: 'These are the gateway\'s defaults for every request.' });
     settingsGroup.body.append(Card({
       icon: 'tokens',
-      title: '默认 max_tokens',
-      desc: '调用方没有显式带 max_tokens 时用这个数。',
+      title: 'Default max_tokens',
+      desc: 'Used when the caller sends no max_tokens.',
       right: NumberBox({
         value: asNumber(pick(settings, 'defaultMaxTokens', 32768), 32768),
         min: 256, max: 200000, step: 256,
-        onChange: (v) => setSetting('defaultMaxTokens', Math.round(v), '默认 max_tokens 未保存')
+        onChange: (v) => setSetting('defaultMaxTokens', Math.round(v), 'Default max_tokens not saved')
       })
     }));
     settingsGroup.body.append(Card({
       icon: 'levels',
-      title: '默认思考档',
-      desc: 'light / balanced / deep 对应三档 token 预算。',
+      title: 'Default reasoning effort',
+      desc: 'light / balanced / deep map to three token budgets.',
       right: Combo({
         options: EFFORT_OPTIONS,
         value: String(pick(settings, 'defaultEffort', 'balanced')),
-        onChange: (v) => setSetting('defaultEffort', v, '默认思考档未保存')
+        onChange: (v) => setSetting('defaultEffort', v, 'Default reasoning effort not saved')
       })
     }));
     settingsGroup.body.append(Card({
       icon: 'radar',
-      title: '自动探测间隔',
-      desc: '每隔这么多分钟把免费车道重测一轮；太小会一直打上游。',
+      title: 'Auto-probe interval',
+      desc: 'Re-test the free lane every this many minutes; too small a value hammers the upstream.',
       right: NumberBox({
         value: asNumber(pick(settings, 'probeIntervalMinutes', 15), 15),
-        min: 1, max: 1440, step: 1, unit: '分钟',
-        onChange: (v) => setSetting('probeIntervalMinutes', Math.round(v), '探测间隔未保存')
+        min: 1, max: 1440, step: 1, unit: 'min',
+        onChange: (v) => setSetting('probeIntervalMinutes', Math.round(v), 'Probe interval not saved')
       })
     }));
 
-    const routeGroup = Group({ title: '失败转移与路由', desc: '一个模型拒绝之后，网关按这里的规则挑下一个。' });
+    const routeGroup = Group({ title: 'Failover and routing', desc: 'When a model refuses, the gateway picks the next one by these rules.' });
     routeGroup.body.append(Card({
       icon: 'shuffle',
-      title: '失败转移',
-      desc: '请求被上游拒绝时自动换下一个模型重试，客户端只会看到一次成功。',
+      title: 'Failover',
+      desc: 'When the upstream refuses, the next model is tried; the client only ever sees one success.',
       right: Toggle({
         checked: !!pick(settings, 'failoverEnabled', false),
-        onChange: (v) => setSetting('failoverEnabled', v, '失败转移未保存')
+        onChange: (v) => setSetting('failoverEnabled', v, 'Failover setting not saved')
       })
     }));
     routeGroup.body.append(Card({
       icon: 'repeat',
-      title: '最多转移次数',
-      desc: '一轮请求里最多换几个模型，1 到 5。',
+      title: 'Max failovers',
+      desc: 'How many models to try per request, 1 to 5.',
       right: NumberBox({
         value: asNumber(pick(settings, 'failoverMax', 1), 1),
         min: 1, max: 5, step: 1,
-        onChange: (v) => setSetting('failoverMax', Math.round(v), '转移次数未保存')
+        onChange: (v) => setSetting('failoverMax', Math.round(v), 'Failover count not saved')
       })
     }));
     routeGroup.body.append(Card({
       icon: 'route',
-      title: '智能路由',
-      desc: '按能力与延迟过滤候选；关掉就回到最原始的目录顺序。',
+      title: 'Smart routing',
+      desc: 'Filter candidates by capability and latency; turn it off to return to raw catalog order.',
       right: Toggle({
         checked: !!pick(settings, 'smartRouting', false),
-        onChange: (v) => setSetting('smartRouting', v, '智能路由未保存')
+        onChange: (v) => setSetting('smartRouting', v, 'Smart routing not saved')
       })
     }));
     routeGroup.body.append(Card({
       icon: 'list',
-      title: '路由策略',
-      desc: '目录顺序保底稳定；首字延迟优先在可用候选里挑最快的一个。',
+      title: 'Routing policy',
+      desc: 'Catalog order keeps things stable; first-token priority picks the fastest usable candidate.',
       right: Combo({
         options: ROUTING_OPTIONS,
         value: String(pick(settings, 'routingStrategy', 'catalog')),
-        onChange: (v) => setSetting('routingStrategy', v, '路由策略未保存')
+        onChange: (v) => setSetting('routingStrategy', v, 'Routing policy not saved')
       })
     }));
     routeGroup.body.append(Card({
       icon: 'key',
-      title: '免费车道耗尽后回落自有 Key',
-      desc: '关闭时免费车道没额度就直接报错，不会花自己的 Key。',
+      title: 'Fall back to your own keys when the free lane runs out',
+      desc: 'When off, an empty free lane is an error; your own keys are never spent.',
       right: Toggle({
         checked: !!pick(settings, 'laneFallbackToProviders', false),
-        onChange: (v) => setSetting('laneFallbackToProviders', v, '回落开关未保存')
+        onChange: (v) => setSetting('laneFallbackToProviders', v, 'Fallback toggle not saved')
       })
     }));
 
-    const sourceGroup = Group({ title: '目录与来源', desc: '模型能力标签和容量数据的补充来源。' });
+    const sourceGroup = Group({ title: 'Catalog and sources', desc: 'An extra source for capability tags and capacity data.' });
     sourceGroup.body.append(Card({
       icon: 'sparkle',
-      title: 'AI 自动标注',
-      desc: '用模型给新出现的模型打能力标签，省得手动勾。',
+      title: 'AI auto-tagging',
+      desc: 'Let a model tag new arrivals\' capabilities so you don\'t tick them by hand.',
       right: Toggle({
         checked: !!pick(settings, 'autoTagEnabled', false),
-        onChange: (v) => setSetting('autoTagEnabled', v, 'AI 标注开关未保存')
+        onChange: (v) => setSetting('autoTagEnabled', v, 'AI tagging toggle not saved')
       })
     }));
     sourceGroup.body.append(Card({
       icon: 'database',
-      title: 'OpenRouter 补容量',
-      desc: '从公开目录补齐上下文窗口等数字；打开会立刻拉一次。',
+      title: 'OpenRouter for extra capacity',
+      desc: 'Fill in context window and similar numbers from the public catalog; turning it on fetches at once.',
       right: Toggle({
         checked: !!pick(settings, 'openRefEnabled', false),
-        onChange: (v) => setSetting('openRefEnabled', v, 'OpenRef 开关未保存')
+        onChange: (v) => setSetting('openRefEnabled', v, 'OpenRef toggle not saved')
       })
     }));
     /* 这三条的值是 URL，不是开关。放进卡片的 right 槽（260px）时，左边说明列
@@ -3598,80 +3598,80 @@ export default function createPage(ctx, options) {
        输入框另起一行铺满整格，三条并排时左边缘对齐。 */
     sourceGroup.body.append(fieldCard({
       icon: 'download',
-      title: '更新源',
-      desc: '版本清单的地址。留空就用内置的 GitHub 发布页。',
+      title: 'Update source',
+      desc: 'Address of the version manifest. Leave blank to use the built-in GitHub releases page.',
       value: String(pick(settings, 'updateFeed', '')),
-      placeholder: '留空用内置地址',
-      onChange: (v) => setSetting('updateFeed', v, '更新源未保存')
+      placeholder: 'Leave blank to use the built-in address',
+      onChange: (v) => setSetting('updateFeed', v, 'Update source not saved')
     }));
     sourceGroup.body.append(fieldCard({
       icon: 'megaphone',
-      title: '公告源',
-      desc: '公告 JSON 的地址，支持 GitHub Contents API 那种 base64 信封。',
+      title: 'Announcement source',
+      desc: 'Address of the announcements JSON; the GitHub Contents API base64 envelope is supported.',
       value: String(pick(settings, 'announcementFeed', '')),
-      placeholder: '留空用内置地址',
-      onChange: (v) => setSetting('announcementFeed', v, '公告源未保存')
+      placeholder: 'Leave blank to use the built-in address',
+      onChange: (v) => setSetting('announcementFeed', v, 'Announcement source not saved')
     }));
     sourceGroup.body.append(fieldCard({
       icon: 'chart',
-      title: '统计上报地址',
-      desc: '用量发往的地址。留空就只在本地记账，不发出去。',
+      title: 'Telemetry endpoint',
+      desc: 'Where usage is sent. Leave blank to keep the books locally.',
       value: String(pick(settings, 'statsServerUrl', '')),
-      placeholder: '留空表示不上报',
-      onChange: (v) => setSetting('statsServerUrl', v, '统计上报地址未保存')
+      placeholder: 'Leave blank to report nothing',
+      onChange: (v) => setSetting('statsServerUrl', v, 'Telemetry endpoint not saved')
     }));
 
     /* 网关原版是托盘程序：关掉管理页它还在后台提供服务。这个窗口不是——它自己
        就是网关进程，关窗就是退出，所以「关闭到托盘」在这里是空开关，不给它位置。 */
-    const shellGroup = Group({ title: '网关行为', desc: '这些是网关程序自己的习惯，和模型无关。' });
+    const shellGroup = Group({ title: 'Gateway behavior', desc: 'These are the gateway\'s own habits, nothing to do with models.' });
     shellGroup.body.append(Card({
       icon: 'bell',
-      title: '桌面通知',
-      desc: '模型被限流、额度到顶这类事件弹一条系统通知。',
+      title: 'Desktop notifications',
+      desc: 'Show a system notification when a model gets rate-limited or hits its quota.',
       right: Toggle({
         checked: !!pick(settings, 'notifications', false),
-        onChange: (v) => setSetting('notifications', v, '通知开关未保存')
+        onChange: (v) => setSetting('notifications', v, 'Notification toggle not saved')
       })
     }));
 
     const catGroup = Group({
-      title: '日志类别',
-      desc: '关掉的类别完全不写文件；upstream 与 content 默认关闭，因为量大且可能带请求正文。'
+      title: 'Log categories',
+      desc: 'Disabled categories write nothing; upstream and content are off by default because they\'re heavy and may carry request bodies.'
     });
     for (const c of LOG_CATS) {
       catGroup.body.append(Card({
         icon: CAT_ICON[c.id] || 'file',
         title: c.label,
-        desc: '类别 ' + c.id,
+        desc: 'Category ' + c.id,
         right: Toggle({
           checked: !!pick(cats, c.id, false),
           onChange: (v) => {
             const next = {};
             for (const k of Object.keys(cats)) next[k] = !!cats[k];
             next[c.id] = v;
-            setSetting('logCategories', next, '日志类别未保存');
+            setSetting('logCategories', next, 'Log categories not saved');
           }
         })
       }));
     }
     catGroup.body.append(Card({
       icon: 'levels',
-      title: '文件日志级别',
-      desc: '低于这个级别的行只留在内存环形缓冲里。',
+      title: 'File log level',
+      desc: 'Lines below this level stay in the in-memory ring buffer only.',
       right: Combo({
         options: LOG_LEVEL_OPTIONS,
         value: String(pick(settings, 'logLevel', 'debug')),
-        onChange: (v) => setSetting('logLevel', v, '日志级别未保存')
+        onChange: (v) => setSetting('logLevel', v, 'Log level not saved')
       })
     }));
     catGroup.body.append(Card({
       icon: 'calendar',
-      title: '日志保留天数',
-      desc: '超出的每日文件会在启动时清掉，1 到 365。',
+      title: 'Log retention (days)',
+      desc: 'Older daily files are deleted at startup, 1 to 365.',
       right: NumberBox({
         value: asNumber(pick(settings, 'logKeepDays', 7), 7),
-        min: 1, max: 365, step: 1, unit: '天',
-        onChange: (v) => setSetting('logKeepDays', Math.round(v), '保留天数未保存')
+        min: 1, max: 365, step: 1, unit: 'd',
+        onChange: (v) => setSetting('logKeepDays', Math.round(v), 'Retention not saved')
       })
     }));
 
@@ -3686,8 +3686,8 @@ export default function createPage(ctx, options) {
   function buildLogViewer() {
     const q = draft.logQuery;
     const group = Group({
-      title: '日志查看器',
-      desc: '读的是网关自己的日志：不传 day 就取内存环形缓冲，传了就取那一天的每日文件。'
+      title: 'Log viewer',
+      desc: 'Reads the gateway\'s own logs: without day it returns the in-memory ring buffer, with day that day\'s file.'
     });
 
     const catRow = h('div', { class: 'gw-inline' });
@@ -3709,23 +3709,23 @@ export default function createPage(ctx, options) {
 
     const filterRow = h('div', { class: 'gw-inline', style: 'padding:8px 0' },
       Combo({
-        options: [{ label: '全部级别', value: '' }].concat(LOG_LEVEL_OPTIONS),
+        options: [{ label: 'All levels', value: '' }].concat(LOG_LEVEL_OPTIONS),
         value: q.level,
         onChange: (v) => { q.level = v; render(); loadLogs(); }
       }),
       textField({
-        value: q.q, placeholder: '关键词（包含匹配）', width: 200,
+        value: q.q, placeholder: 'Keyword (contains)', width: 200,
         onChange: (v) => { q.q = v; loadLogs(); }
       }),
-      Button({ label: '刷新', variant: 'standard', icon: 'sync', onClick: loadLogs }),
-      Button({ label: '导出文本', variant: 'subtle', onClick: exportLogs })
+      Button({ label: 'Refresh', variant: 'standard', icon: 'sync', onClick: loadLogs }),
+      Button({ label: 'Export text', variant: 'subtle', onClick: exportLogs })
     );
 
     const dayRow = h('div', { class: 'gw-inline' });
     const days = Array.isArray(draft.logDays) ? draft.logDays : [];
     if (days.length) {
       dayRow.append(Combo({
-        options: [{ label: '内存缓冲（最近）', value: '' }].concat(days.map((d) => ({ label: d, value: d }))),
+        options: [{ label: 'Memory buffer (recent)', value: '' }].concat(days.map((d) => ({ label: d, value: d }))),
         value: q.day,
         onChange: (v) => { q.day = v; render(); loadLogs(); }
       }));
@@ -3733,18 +3733,18 @@ export default function createPage(ctx, options) {
 
     group.body.append(h('div', { class: 'card gw-block' },
       h('div', { class: 'gw-form' },
-        h('div', { class: 'gw-label', text: '按类别筛选（可多选）' }),
+        h('div', { class: 'gw-label', text: 'Filter by category (multi-select)' }),
         catRow, filterRow, dayRow)));
 
     /* 日志正文 */
     const entries = draft.logs;
     if (!entries) {
       group.body.append(h('div', { class: 'gw-log' },
-        h('div', { class: 'gw-log-empty', text: '还没有读取。点「刷新」或改一个筛选条件就会拉取。' })));
+        h('div', { class: 'gw-log-empty', text: 'Not read yet. Click "Refresh" or change a filter to fetch.' })));
     } else {
       const list = h('div', { class: 'gw-log' });
       if (!entries.length) {
-        list.append(h('div', { class: 'gw-log-empty', text: '没有匹配的行。' }));
+        list.append(h('div', { class: 'gw-log-empty', text: 'No matching rows.' }));
       }
       for (const e of entries) {
         const lv = String(pick(e, 'level', 'info')).toLowerCase();
@@ -3788,7 +3788,7 @@ export default function createPage(ctx, options) {
 
   async function loadLogs() {
     const res = await gw(logQueryString());
-    if (!res.ok) { bad('读取日志失败', res.error); return; }
+    if (!res.ok) { bad('Reading logs failed', res.error); return; }
     const d = res.data || {};
     draft.logs = Array.isArray(pick(d, 'entries', [])) ? pick(d, 'entries', []) : [];
     draft.logDays = Array.isArray(pick(d, 'days', [])) ? pick(d, 'days', []) : [];
@@ -3796,16 +3796,16 @@ export default function createPage(ctx, options) {
   }
 
   async function exportLogs() {
-    const picked = await host(M.pickSave, { prompt: '导出日志', name: 'lamp-guide-log.txt' });
-    if (!picked.ok) { bad('无法选择保存位置', picked.error || ''); return; }
+    const picked = await host(M.pickSave, { prompt: 'Export logs', name: 'lamp-guide-log.txt' });
+    if (!picked.ok) { bad('Couldn\'t pick a save location', picked.error || ''); return; }
     const d = picked.data || {};
     if (d.canceled) return;
     const route = 'logs/download' + (logQueryString().indexOf('?') >= 0
       ? '?' + logQueryString().split('?')[1] : '');
     const res = await gw(route, undefined, { saveTo: String(d.path || '') });
-    if (!res.ok) { bad('导出日志失败', res.error); return; }
+    if (!res.ok) { bad('Exporting logs failed', res.error); return; }
     const out = res.data || {};
-    ok('日志已导出', tail(out.path, 80) + '  ·  ' + asNumber(out.bytes, 0) + ' 字节');
+    ok('Logs exported', tail(out.path, 80) + '  ·  ' + asNumber(out.bytes, 0) + ' bytes');
   }
 
   /* ------------------------------------------------------------ 渲染 */
@@ -3833,8 +3833,8 @@ export default function createPage(ctx, options) {
     if (!state) {
       body.replaceChildren(InfoBar({
         severity: 'error',
-        title: '网关没有启动',
-        message: downReason || '未能与网关通信。'
+        title: 'The gateway isn\'t running',
+        message: downReason || 'Couldn\'t reach the gateway.'
       }));
       return;
     }
@@ -3845,7 +3845,7 @@ export default function createPage(ctx, options) {
          像"数据没来"。这里把异常摊开,而不是让页面静止。 */
       body.replaceChildren(InfoBar({
         severity: 'error',
-        title: '这一面没能画出来',
+        title: 'This page couldn\'t be drawn',
         message: String((err && err.message) || err)
       }));
       throw err;

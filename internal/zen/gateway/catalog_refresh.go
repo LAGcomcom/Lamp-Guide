@@ -118,7 +118,7 @@ func (s *Server) adminAggregateRefreshModels(w http.ResponseWriter, r *http.Requ
 	report.Updated = append(report.Updated, nativeReport.Updated...)
 	report.Failed = append(report.Failed, nativeReport.Failed...)
 	if providerErr != nil {
-		writeJSON(w, 500, map[string]any{"ok": false, "error": "模型目录保存失败"})
+		writeJSON(w, 500, map[string]any{"ok": false, "error": "Saving the model catalog failed"})
 		return
 	}
 	if s.modelsSync != nil {

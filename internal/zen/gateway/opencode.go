@@ -47,7 +47,7 @@ func (s *Server) persistOpenCode(a chprov.Account, states map[string]lane.OpenCo
 		}
 	})
 	if err := s.Store.Save(); err != nil && s.logger != nil {
-		s.logger.Errorf("OpenCode 状态保存失败: %v", err)
+		s.logger.Errorf("Saving the OpenCode state failed: %v", err)
 	}
 }
 
@@ -82,7 +82,7 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 		Model     string  `json:"model"`
 	}
 	if err := decodeBody(r, &in); err != nil {
-		writeJSON(w, 400, map[string]any{"error": "请求格式无效"})
+		writeJSON(w, 400, map[string]any{"error": "The request format is invalid"})
 		return
 	}
 	fail := func(code int, msg string) { writeJSON(w, code, map[string]any{"error": msg}) }
@@ -109,7 +109,7 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 			}
 		}
 		if account.AccessToken == "" {
-			fail(404, "账号不存在")
+			fail(404, "Account not found")
 			return
 		}
 		if in.ProxyMode != "" {
@@ -133,7 +133,7 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 		start := time.Now()
 		eg := lane.DetectEgressVia(ctx, client)
 		if eg.IP == "" {
-			fail(502, "未能获取出口 IP，请检查代理地址、端口及网络连接")
+			fail(502, "Couldn't get the egress IP; check the proxy address, port and network connection")
 			return
 		}
 		writeJSON(w, 200, map[string]any{"ok": true, "ip": eg.IP, "country": eg.Country, "latencyMs": time.Since(start).Milliseconds()})
@@ -157,17 +157,17 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 				token = "public"
 			}
 			if token != "public" && (len(token) < 20 || len(token) > 4096 || strings.ContainsAny(token, " \t\r\n")) {
-				opErr = fmt.Errorf("请填写完整的 OpenCode API Key")
+				opErr = fmt.Errorf("Enter the complete OpenCode API key")
 				return
 			}
 			if !in.Anonymous && token == "public" {
-				opErr = fmt.Errorf("匿名通道请使用「添加匿名通道」")
+				opErr = fmt.Errorf("Use \"Add anonymous channel\" for anonymous channels")
 				return
 			}
 			if !in.Anonymous {
 				for _, a := range list {
 					if a.AccessToken == token {
-						opErr = fmt.Errorf("这个 API Key 已存在")
+						opErr = fmt.Errorf("This API key already exists")
 						return
 					}
 				}
@@ -179,14 +179,14 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 			}
 			nick := strings.TrimSpace(in.Nickname)
 			if len([]rune(nick)) > 80 {
-				opErr = fmt.Errorf("名称最多 80 个字符")
+				opErr = fmt.Errorf("The name can be at most 80 characters")
 				return
 			}
 			if nick == "" {
 				if in.Anonymous {
-					nick = "匿名通道"
+					nick = "Anonymous channel"
 				} else {
-					nick = "OpenCode 账号"
+					nick = "OpenCode account"
 				}
 			}
 			c.ChannelAccounts["opencode"] = append(list, chprov.Account{ID: id, Nickname: nick, AccessToken: token, CreatedAtMS: time.Now().UnixMilli(), Source: "paste"})
@@ -204,14 +204,14 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 			index = len(list) - 1
 		}
 		if index < 0 {
-			opErr = fmt.Errorf("账号不存在")
+			opErr = fmt.Errorf("Account not found")
 			return
 		}
 		a := list[index]
 		a.Extra = copyOpenCodeExtra(a.Extra)
 		if action == "delete" {
 			if a.ID == lane.OpenCodeAnonymousID {
-				opErr = fmt.Errorf("默认匿名通道请使用停用")
+				opErr = fmt.Errorf("Use disable for the default anonymous channel")
 				return
 			}
 			c.ChannelAccounts["opencode"] = append(list[:index:index], list[index+1:]...)
@@ -223,7 +223,7 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 			}
 			if in.ProxyMode != "" {
 				if in.ProxyMode != "inherit" && in.ProxyMode != "direct" && in.ProxyMode != "custom" {
-					opErr = fmt.Errorf("未知代理模式")
+					opErr = fmt.Errorf("Unknown proxy mode")
 					return
 				}
 				a.Extra["oc_proxy_mode"] = in.ProxyMode
@@ -253,7 +253,7 @@ func (s *Server) adminOpenCode(w http.ResponseWriter, r *http.Request, action st
 	}
 	if err := s.Store.Save(); err != nil {
 		s.syncOpenCode()
-		fail(500, "更改已在内存中生效，但保存失败："+err.Error())
+		fail(500, "The change took effect in memory but saving failed: "+err.Error())
 		return
 	}
 	s.syncOpenCode()

@@ -56,11 +56,11 @@ type Center struct {
 func (c *Center) Dispatch(method string, payload json.RawMessage) (json.RawMessage, error) {
 	h, found := handlers[strings.ToLower(strings.TrimSpace(method))]
 	if !found {
-		return json.Marshal(fail(CodeUnknownMethod, "未知的方法："+method))
+		return json.Marshal(fail(CodeUnknownMethod, "Unknown method: "+method))
 	}
 	out, err := json.Marshal(h(c, payload))
 	if err != nil {
-		return nil, fmt.Errorf("回复无法序列化: %w", err)
+		return nil, fmt.Errorf("The reply can't be serialized: %w", err)
 	}
 	return out, nil
 }
@@ -85,10 +85,10 @@ func init() {
 func unmarshalArgs[T any](raw json.RawMessage) (T, *Envelope) {
 	var v T
 	if len(raw) == 0 || string(raw) == "null" {
-		return v, fail(CodeBadPayload, "缺少参数")
+		return v, fail(CodeBadPayload, "Missing parameter")
 	}
 	if err := json.Unmarshal(raw, &v); err != nil {
-		return v, fail(CodeBadPayload, "请求参数格式不正确："+err.Error())
+		return v, fail(CodeBadPayload, "The request parameters are malformed: "+err.Error())
 	}
 	return v, nil
 }

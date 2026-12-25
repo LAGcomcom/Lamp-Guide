@@ -121,23 +121,23 @@ func ImportAccounts() (map[string]Accounts, ImportResult) {
 	path := PluginCredentialPath()
 	res.Path = path
 	if path == "" {
-		res.Note = "找不到用户主目录"
+		res.Note = "Can't find the user's home directory"
 		return out, res
 	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
-		res.Note = "本机没有参考插件的凭据库"
+		res.Note = "This machine has no credential store from the reference plugin"
 		return out, res
 	}
 	var doc struct {
 		Refs map[string]string `json:"refs"`
 	}
 	if err := yaml.Unmarshal(raw, &doc); err != nil {
-		res.Note = "凭据库不是可解析的 YAML：" + err.Error()
+		res.Note = "The credential store isn't parseable YAML:" + err.Error()
 		return out, res
 	}
 	if doc.Refs == nil {
-		res.Note = "凭据库里没有 refs 段"
+		res.Note = "The credential store has no refs section"
 		return out, res
 	}
 	keys := make([]string, 0, len(doc.Refs))
@@ -158,7 +158,7 @@ func ImportAccounts() (map[string]Accounts, ImportResult) {
 			}
 		}
 		if id == "" {
-			res.Skipped[k] = "不属于本表里的任何渠道（不搬运）"
+			res.Skipped[k] = "Doesn't belong to any channel in this table (not carried over)"
 			continue
 		}
 		res.Read++
@@ -176,7 +176,7 @@ func ImportAccounts() (map[string]Accounts, ImportResult) {
 		list.Upsert(acct)
 		out[id] = list
 		if len(list) == before {
-			res.Skipped[id+"/"+k] = "同一账号的凭据已经读过一条，这一条被合并"
+			res.Skipped[id+"/"+k] = "A credential for the same account was already read; this one was merged into it"
 			continue
 		}
 		res.Imported = append(res.Imported, ImportedChannel{
@@ -204,7 +204,7 @@ func accountFromPluginJSON(id, raw string) (Account, string) {
 		// WorkBuddy / Buddy 的凭据是单引号包着的 JSON，YAML 读出来的字符串
 		// 里含换行（scope 字段就断行了）。先压成一行再解一次。
 		if json.Unmarshal([]byte(collapseWS(raw)), &m) != nil {
-			return Account{}, "凭据不是可解析的 JSON"
+			return Account{}, "The credential isn't parseable JSON"
 		}
 	}
 	acct := Account{Extra: map[string]string{}, Source: "import", CreatedAtMS: time.Now().UnixMilli()}
@@ -282,7 +282,7 @@ func accountFromPluginJSON(id, raw string) (Account, string) {
 		}
 	}
 	if acct.AccessToken == "" && acct.Extra["cookie"] == "" && acct.Extra["access_key_id"] == "" {
-		return Account{}, "凭据里没有可用的 token（字段名认不出）"
+		return Account{}, "The credential has no usable token (the field names aren't recognised)"
 	}
 	// 缺了这家额度端点要的附加字段时，**如实报**而不是导入一条发不出去的凭据：
 	// 导入之后面板显示「已登录」而额度恒 401，比「没导入」更难排查。
@@ -292,7 +292,7 @@ func accountFromPluginJSON(id, raw string) (Account, string) {
 	// 这类**由令牌或后端派生**的字段，缺它们不影响读额度。
 	for _, k := range QuotaExtraKeys(id) {
 		if acct.Extra[k] == "" {
-			return Account{}, "凭据缺少额度端点要的字段 " + k
+			return Account{}, "The credential is missing fields the quota endpoint needs " + k
 		}
 	}
 	return acct, ""

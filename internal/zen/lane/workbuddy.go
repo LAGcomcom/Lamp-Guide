@@ -202,7 +202,7 @@ func wbTokenNearExpiry(acct WBAccount) bool {
 // all three; the reasoning_effort field is still set per rung (see
 // wbApplyModelQuirks) but the off rung is never offered.
 func buildWorkBuddyCatalog() []ModelInfo {
-	blurb := "WorkBuddy 账号免费模型，24h 窗口限量；提示词可能被上游记录，别交机密内容"
+	blurb := "WorkBuddy account free models, capped per 24h window; prompts may be logged upstream, so don't send anything confidential"
 	return []ModelInfo{
 		{ID: "hy4-preview-f", Name: "Hy4 Preview", Blurb: blurb,
 			Wire: "chat", Channel: ChannelWorkBuddy,
@@ -416,7 +416,7 @@ func PostWorkBuddyStreamed(ctx context.Context, body map[string]any, acct WBAcco
 	ue2 := asUpstream(err2)
 	if ue2 != nil && ue2.Code == wbCodeSanitize {
 		return usage, &UpstreamError{Code: CodeClient,
-			Message: "上游内容闸拦了请求里的固定模板句，逐句改写后仍被拒——换一个说法，或去掉相关系统提示"}
+			Message: "The upstream content gate blocked the fixed template sentence in the request; rewriting sentence by sentence was still refused, so change the wording or drop the related system prompt"}
 	}
 	return usage, err2
 }
@@ -577,14 +577,14 @@ func classifyWorkBuddyFailure(status int, payload string, retryAfterSec int) *Up
 		return &UpstreamError{Code: CodeQuota, Message: truncate(payload, 300), RetryAfter: wbSoftCooldown}
 	case status == 402:
 		return &UpstreamError{Code: CodeQuota,
-			Message:    truncate(payload, 300) + "（WorkBuddy 余额耗尽，免费模型不受影响）",
+			Message:    truncate(payload, 300) + "(WorkBuddy balance exhausted; free models are unaffected)",
 			RetryAfter: wbSecondsUntil4AM()}
 	case status == 401:
 		// Unconditional: the front gateway answers a dead credential with an
 		// openresty HTML page, and the HTML special case downstream would
 		// misfile it as a request fault — exactly the one status that must
 		// trigger the refresh-and-retry path.
-		return &UpstreamError{Code: CodeCredential, Message: "WorkBuddy 登录态失效（上游 401）"}
+		return &UpstreamError{Code: CodeCredential, Message: "The WorkBuddy session expired (upstream 401)"}
 	case code == 11140:
 		// The ACCOUNT is restricted upstream ("账号存在异常行为" / "your account
 		// has been restricted due to unusual activity"). Billing can still read
@@ -593,27 +593,27 @@ func classifyWorkBuddyFailure(status int, payload string, retryAfterSec int) *Up
 		// refresh-and-retry path that cannot possibly help, and every replay
 		// counts as one more strike against an account already flagged.
 		return &UpstreamError{Code: wbCodeRestricted,
-			Message:    "WorkBuddy 账号被上游限制（11140 异常活动），只能等上游解除，换号或稍后重试",
+			Message:    "The WorkBuddy account is limited by the upstream (11140 abnormal activity); only the upstream can lift it, so switch accounts or retry later",
 			RetryAfter: int(wbRestrictionWait(1).Seconds())}
 	case code == 11128:
 		// A verdict about the request TEXT: rewrite the blocked template and
 		// replay once. Nothing about the credential or the account.
 		return &UpstreamError{Code: wbCodeSanitize,
-			Message: "上游内容闸拦截（11128）：请求里的固定模板句命中了黑名单"}
+			Message: "The upstream content gate blocked it (11128): the fixed template sentence in the request matched the blocklist"}
 	case status == 400 && wbIllegalRe.MatchString(payload):
 		// "request illegal" with no numeric code is the intl conversation-header
 		// fault, not a prompt match — no rewrite can help. Filed as a client
 		// error so it never burns the account, and named so the operator knows
 		// where to look.
 		return &UpstreamError{Code: CodeClient,
-			Message: "上游拒绝了请求信封（request illegal）：会话头族没到位，与提示词无关"}
+			Message: "The upstream rejected the request envelope (request illegal): the session header family isn't in place, which has nothing to do with the prompt"}
 	case code == wbBadBodyCode || wbBadBodyRe.MatchString(payload):
 		return &UpstreamError{Code: CodeClient,
-			Message: "上游拒绝请求体（" + strconv.Itoa(code) + "）: " + truncate(payload, 200)}
+			Message: "The upstream rejected the request body (" + strconv.Itoa(code) + "）: " + truncate(payload, 200)}
 	case code == wbSessionDeadCode || wbSessionRe.MatchString(payload):
 		// Soft: one 12153 is routinely a refresh race or a dropped connection.
 		return &UpstreamError{Code: CodeCredential,
-			Message: "WorkBuddy 会话失效（" + strconv.Itoa(code) + "）"}
+			Message: "The WorkBuddy session expired (" + strconv.Itoa(code) + "）"}
 	}
 	return ClassifyFailure(status, payload, retryAfterSec)
 }

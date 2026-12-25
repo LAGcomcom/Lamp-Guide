@@ -80,7 +80,7 @@ func (s *Server) adminWorkBuddyLoginStart(w http.ResponseWriter) {
 	// mechanism as the tray's 打开管理页.
 	s.openURL(authURL)
 	if s.logger != nil {
-		s.logger.Infof("WorkBuddy 登录已开始，授权页已在默认浏览器打开")
+		s.logger.Infof("WorkBuddy sign-in started; the authorization page is open in your default browser")
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "authUrl": authURL})
 }
@@ -97,14 +97,14 @@ func (s *Server) adminWorkBuddyLoginPoll(w http.ResponseWriter) {
 	if state == "ok" {
 		s.forgetQuota("workbuddy", "")
 		acct := s.Store.Config().WorkBuddy
-		s.logCat(logx.CatAdmin, "info", "WorkBuddy 账号已登录：%s（免费模型已进入目录）", wbAccountLabel(acct))
+		s.logCat(logx.CatAdmin, "info", "WorkBuddy account signed in: %s (free models are in the catalog)", wbAccountLabel(acct))
 		if s.registry != nil {
 			time.AfterFunc(1500*time.Millisecond, func() {
 				if s.modelsSync != nil {
 					s.modelsSync()
 				}
 				if n := s.registry.ResyncEnabled(); n > 0 && s.logger != nil {
-					s.logger.Infof("WorkBuddy 渠道上线，已重新注入 %d 个已开启 Agent 的配置", n)
+					s.logger.Infof("The WorkBuddy channel is live; re-injected the config of %d enabled agents", n)
 				}
 			})
 		}
@@ -127,7 +127,7 @@ func (s *Server) adminWorkBuddyLogout(w http.ResponseWriter) {
 	s.Lane.WorkBuddyLogout()
 	go s.Lane.RefreshCatalog(context.Background())
 	if s.logger != nil {
-		s.logger.Infof("WorkBuddy 账号已退出")
+		s.logger.Infof("The WorkBuddy account has signed out")
 	}
 	writeJSON(w, 200, map[string]any{"ok": true})
 }

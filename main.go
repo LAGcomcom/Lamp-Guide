@@ -41,12 +41,12 @@ func main() {
 	defer runtime.UnlockOSThread()
 
 	if err := prepareAppIdentity(); err != nil {
-		fatal("准备应用标识失败", err)
+		fatal("Preparing the app identity failed", err)
 	}
 
 	uiDir, err := materializeUI()
 	if err != nil {
-		fatal("准备界面资源失败", err)
+		fatal("Preparing the UI assets failed", err)
 	}
 
 	debugMode := os.Getenv("ZEN_UI_DEBUG") == "1"
@@ -56,7 +56,7 @@ func main() {
 			fmt.Fprintf(os.Stderr, "[timing] %-18s %d ms\n", what, time.Since(bootAt).Milliseconds())
 		}
 	}
-	mark("ui 资源就绪")
+	mark("UI assets ready")
 
 	data := host.New()
 
@@ -69,21 +69,21 @@ func main() {
 	// 起不来只影响界面会如实显示原因，不会假装在跑。
 	gw, err := startGateway(data)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "网关启动失败: %v\n", err)
+		fmt.Fprintf(os.Stderr, "The gateway failed to start: %v\n", err)
 	}
 	if gw != nil {
 		defer gw.Stop()
 	}
 
-	mark("网关就绪")
+	mark("Gateway ready")
 	loop, err := shell.NewLoop("Lamp Guide", 1180, 780, dataDir(), uiDir, debugMode)
 	if err != nil {
-		fatal("创建窗口失败", err)
+		fatal("Creating the window failed", err)
 	}
 	loop.Handler = data.Dispatch
-	mark("窗口与 WebView2 就绪")
+	mark("Window and WebView2 ready")
 
-	mark("导航已发出")
+	mark("Navigation sent")
 	loop.Run("https://zen.ui/index.html")
 
 	// The pump returns on WM_QUIT; give WebView2 a moment to flush its data
@@ -109,7 +109,7 @@ func startGateway(center *host.Center) (*core.Core, error) {
 		return nil, err
 	}
 	center.SetGateway(zenbridge.New(c.Gateway))
-	fmt.Fprintf(os.Stderr, "网关已启动: %s\n", c.BaseURL())
+	fmt.Fprintf(os.Stderr, "Gateway started: %s\n", c.BaseURL())
 	return c, nil
 }
 

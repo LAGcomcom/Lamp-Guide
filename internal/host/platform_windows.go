@@ -153,7 +153,7 @@ func openDialog(prompt string, extensions []string, save bool) (string, bool, er
 		uintptr(unsafe.Pointer(&dialog.ptr)),
 	)
 	if hr != 0 || !dialog.isValid() {
-		return "", false, fmt.Errorf("无法创建文件对话框（HRESULT 0x%X）", hr)
+		return "", false, fmt.Errorf("Couldn't create the file dialog (HRESULT 0x%X)", hr)
 	}
 	defer dialog.release()
 
@@ -173,7 +173,7 @@ func openDialog(prompt string, extensions []string, save bool) (string, bool, er
 			dialog.call(vtSetTitle, uintptr(unsafe.Pointer(title)))
 		}
 	}
-	if label, err := windows.UTF16PtrFromString("选择"); err == nil {
+	if label, err := windows.UTF16PtrFromString("Select"); err == nil {
 		dialog.call(vtSetOkButtonLabel, uintptr(unsafe.Pointer(label)))
 	}
 
@@ -188,7 +188,7 @@ func openDialog(prompt string, extensions []string, save bool) (string, bool, er
 		return "", true, nil
 	}
 	if hr != 0 {
-		return "", false, fmt.Errorf("文件对话框返回错误（HRESULT 0x%X）", hr)
+		return "", false, fmt.Errorf("The file dialog returned an error (HRESULT 0x%X)", hr)
 	}
 
 	var item com
@@ -201,7 +201,7 @@ func openDialog(prompt string, extensions []string, save bool) (string, bool, er
 	var name *uint16
 	hr = item.call(vtGetDisplayName, sigdnFileSysPath, uintptr(unsafe.Pointer(&name)))
 	if hr != 0 || name == nil {
-		return "", false, fmt.Errorf("无法读取所选路径（HRESULT 0x%X）", hr)
+		return "", false, fmt.Errorf("Couldn't read the selected path (HRESULT 0x%X)", hr)
 	}
 	defer windows.CoTaskMemFree(unsafe.Pointer(name))
 
@@ -229,7 +229,7 @@ func setFileTypes(dialog com, extensions []string) error {
 		if ext == "" {
 			continue
 		}
-		name, err := keep(strings.ToUpper(ext) + " 文件")
+		name, err := keep(strings.ToUpper(ext) + " File")
 		if err != nil {
 			return err
 		}
@@ -242,7 +242,7 @@ func setFileTypes(dialog com, extensions []string) error {
 	if len(specs) == 0 {
 		return nil
 	}
-	allName, err := keep("所有文件")
+	allName, err := keep("All files")
 	if err != nil {
 		return err
 	}
@@ -279,7 +279,7 @@ func shellExecute(target string, show int) error {
 		0, 0, uintptr(show),
 	)
 	if ret <= 32 {
-		return fmt.Errorf("ShellExecute 失败（返回值 %d）", int(ret))
+		return fmt.Errorf("ShellExecute failed (return value %d)", int(ret))
 	}
 	return nil
 }

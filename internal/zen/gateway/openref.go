@@ -26,7 +26,7 @@ func (s *Server) OpenRefPull(ctx context.Context) int {
 	client := lane.Client()
 	meta, err := openref.Fetch(ctx, client)
 	if err != nil {
-		s.logCat(logx.CatApp, "warn", "公开容量参考拉取失败（保留上次结果）: %v", err)
+		s.logCat(logx.CatApp, "warn", "Fetching the public capacity reference failed (keeping the previous result): %v", err)
 		return 0
 	}
 	cat, _, _ := s.Lane.Snapshot()
@@ -34,7 +34,7 @@ func (s *Server) OpenRefPull(ctx context.Context) int {
 	if len(applied) == 0 {
 		return 0
 	}
-	s.logCat(logx.CatApp, "info", "公开容量参考已补全 %d 个模型（来源记为「上游声明」，实测一次即夺回）: %s",
+	s.logCat(logx.CatApp, "info", "The public capacity reference filled in %d models (source recorded as \"upstream declared\"; one measurement takes it back): %s",
 		len(applied), openref.Summary(applied))
 	// The fresh rows must reach the live catalog (capacities ride ModelInfo
 	// into agent injection and the picker) before the broadcast below tells

@@ -36,7 +36,7 @@ type NativeModel struct {
 // an account's authoritative catalog.
 func NativeCatalog(ctx context.Context, id string, a Account) ([]NativeModel, error) {
 	if !IsNativeChannel(id) || a.Empty() {
-		return nil, errors.New("渠道不支持或未登录")
+		return nil, errors.New("The channel isn't supported or isn't signed in")
 	}
 	s := MustSpec(id).Quota
 	h := rewardHeaders(id, a)
@@ -50,16 +50,16 @@ func NativeCatalog(ctx context.Context, id string, a Account) ([]NativeModel, er
 		h["X-Client-Type"] = "pc"
 	default:
 		if id == "magicrewintl" && a.Field("organization_code") == "" {
-			return nil, errors.New("请先选择国际站组织并导入组织码")
+			return nil, errors.New("Pick the organization on the international site first and import the org code")
 		}
 		s.Path = "/api/v1/flows/models"
 	}
 	p, status, failure := checkinJSONRequest(ctx, "GET", s.BaseURL+s.Path, h, "", strings.HasPrefix(id, "autoclaw"))
 	if failure != nil {
-		return nil, errors.New("模型目录请求失败，请检查网络和登录状态")
+		return nil, errors.New("The model catalog request failed; check the network and sign-in state")
 	}
 	if status != 200 {
-		return nil, errors.New("模型目录返回非成功状态")
+		return nil, errors.New("The model catalog returned a non-success status")
 	}
 	// AutoClaw's model config can be a bare object without a business envelope.
 	if !strings.HasPrefix(id, "autoclaw") || p["code"] != nil {
@@ -69,7 +69,7 @@ func NativeCatalog(ctx context.Context, id string, a Account) ([]NativeModel, er
 	}
 	rows := nativeModelRows(p, 0)
 	if rows == nil {
-		return nil, errors.New("模型目录缺少有效列表")
+		return nil, errors.New("The model catalog is missing a valid list")
 	}
 	models, seen := []NativeModel{}, map[string]bool{}
 	for _, row := range rows {
@@ -119,7 +119,7 @@ func NativeCatalog(ctx context.Context, id string, a Account) ([]NativeModel, er
 		models = append(models, m)
 	}
 	if len(models) == 0 && len(rows) > 0 {
-		return nil, errors.New("模型目录条目无法识别")
+		return nil, errors.New("The model catalog entry isn't recognised")
 	}
 	if strings.HasPrefix(id, "magicrew") && len(models) > 0 {
 		ids := make([]string, 0, len(models))
@@ -209,7 +209,7 @@ func PrepareNativeAccount(ctx context.Context, id string, a Account) (Account, e
 		return fresh, nil
 	}
 	if id == "magicrewintl" && fresh.Field("organization_code") == "" {
-		return a, errors.New("缺少国际站组织码")
+		return a, errors.New("The international org code is missing")
 	}
 	expires, _ := strconv.ParseInt(a.Field("api_key_expires_at"), 10, 64)
 	if expires > 0 && expires < 1e11 {
@@ -228,7 +228,7 @@ func PrepareNativeAccount(ctx context.Context, id string, a Account) (Account, e
 	}
 	d := objField(p, "data")
 	if field(d, "api_key") == "" {
-		return a, errors.New("上游未签发推理密钥")
+		return a, errors.New("The upstream didn't issue an inference key")
 	}
 	fresh.Extra = cloneAccountExtra(fresh.Extra)
 	fresh.Extra["api_key"], fresh.Extra["api_key_expires_at"] = field(d, "api_key"), field(d, "api_key_expires_at")
@@ -245,7 +245,7 @@ func cloneAccountExtra(extra map[string]string) map[string]string {
 
 func refreshAutoclaw(ctx context.Context, id string, a Account) (Account, error) {
 	if a.RefreshTok == "" {
-		return a, errors.New("请重新登录")
+		return a, errors.New("Sign in again")
 	}
 	s := MustSpec(id).Quota
 	b, _ := json.Marshal(map[string]string{"refresh_token": cleanRewardToken(a.RefreshTok), "source_id": "autoclaw", "device_id": rewardDevice(a)})
@@ -278,5 +278,5 @@ func refreshAutoclaw(ctx context.Context, id string, a Account) (Account, error)
 		}
 		return a, nil
 	}
-	return a, errors.New("AutoClaw 续期未成功，请重新导入或登录")
+	return a, errors.New("AutoClaw renewal didn't succeed; import or sign in again")
 }

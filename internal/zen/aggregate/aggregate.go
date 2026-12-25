@@ -254,7 +254,7 @@ func normalizeNameKey(name string) string {
 	if i := strings.Index(s, "·"); i >= 0 {
 		s = s[:i]
 	}
-	s = strings.ReplaceAll(s, "免费", "")
+	s = strings.ReplaceAll(s, "Free", "")
 	return NormalizeModelKey(strings.TrimSpace(s))
 }
 

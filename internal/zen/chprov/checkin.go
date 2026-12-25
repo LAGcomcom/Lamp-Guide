@@ -20,15 +20,15 @@ import (
 func CheckinCapability(id string) (mode, reason string) {
 	switch id {
 	case "buddy", "codearts", "lobsterai", "trae", "loomy", "minimax", "minimaxintl", "astudio", "autoclaw", "autoclawintl", "magicrew", "magicrewintl":
-		return "automatic", "支持每日领取；仅以上游确认的业务结果记账"
+		return "automatic", "Supports daily claiming; only upstream-confirmed business results are recorded"
 	case "zcode":
-		return "manual", "领取需要验证码，请在官方客户端手动处理"
+		return "manual", "Claiming needs a verification code; handle it in the official client"
 	case "qoder", "qodercn":
-		return "manual", "本项目使用 Qoder 中国版；尚未核实该登录身份的每日活动协议，请在官方客户端领取"
+		return "manual", "This project uses Qoder's CN edition; the daily activity terms of that sign-in identity haven't been verified, so claim in the official client"
 	case "workbuddy":
-		return "unsupported", "WorkBuddy 国际版没有每日签到接口；活跃请求不代表积分到账"
+		return "unsupported", "The WorkBuddy international edition has no daily check-in endpoint; active requests don't mean credits landed"
 	default:
-		return "unsupported", "当前未接入可核实的每日领取接口；登录奖励和自动赠送不算每日签到"
+		return "unsupported", "No verifiable daily claim endpoint is connected right now; sign-in rewards and automatic grants don't count as a daily check-in"
 	}
 }
 
@@ -36,12 +36,12 @@ func checkinFailure(message string) checkin.Outcome {
 	return checkin.Outcome{Status: "failed", Message: message}
 }
 func checkinLogin() checkin.Outcome {
-	return checkin.Outcome{Status: "login_required", Message: "登录凭据已失效，请重新登录后点击补签"}
+	return checkin.Outcome{Status: "login_required", Message: "The sign-in credential has expired; sign in again and then re-run the check-in"}
 }
 func checkinDone(status, day string) checkin.Outcome {
-	message := "上游已确认领取"
+	message := "The upstream confirms the claim"
 	if status == "already" {
-		message = "上游已确认今日已领取"
+		message = "The upstream confirms today is already claimed"
 	}
 	return checkin.Outcome{Status: status, Message: message, CoveredDay: day}
 }
@@ -69,7 +69,7 @@ func checkinJSONRequest(ctx context.Context, method, endpoint string, headers ma
 	}
 	req, err := http.NewRequestWithContext(ctx, method, endpoint, reader)
 	if err != nil {
-		out := checkinFailure("领取请求构造失败")
+		out := checkinFailure("Building the claim request failed")
 		return nil, 0, &out
 	}
 	for k, v := range headers {
@@ -88,7 +88,7 @@ func checkinJSONRequest(ctx context.Context, method, endpoint string, headers ma
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	resp, err := client.Do(req)
 	if err != nil {
-		out := checkinFailure("领取网络请求失败或超时，请检查渠道代理后补签")
+		out := checkinFailure("The claim request failed or timed out; check the channel proxy and check in again")
 		return nil, 0, &out
 	}
 	defer resp.Body.Close()
@@ -97,7 +97,7 @@ func checkinJSONRequest(ctx context.Context, method, endpoint string, headers ma
 		return nil, resp.StatusCode, &out
 	}
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
-		out := checkinFailure("上游要求跳转，已停止转发凭据；请检查国际站出口与渠道地址")
+		out := checkinFailure("The upstream asked for a redirect, so credential forwarding stopped; check the international egress and the channel address")
 		return nil, resp.StatusCode, &out
 	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
@@ -109,7 +109,7 @@ func checkinJSONRequest(ctx context.Context, method, endpoint string, headers ma
 		}
 	}
 	if err != nil || len(raw) > maxBody || json.Unmarshal(raw, &payload) != nil || payload == nil {
-		out := checkinFailure(fmt.Sprintf("上游响应无法解析（HTTP %d）", resp.StatusCode))
+		out := checkinFailure(fmt.Sprintf("The upstream response can't be parsed (HTTP %d)", resp.StatusCode))
 		return nil, resp.StatusCode, &out
 	}
 	return payload, resp.StatusCode, nil
@@ -217,17 +217,17 @@ func ClaimDaily(ctx context.Context, id string, a Account, day string) checkin.O
 			return checkinDone("already", day)
 		}
 		if code == "1002" || code == "1003" {
-			return checkin.Outcome{Status: "inactive", Message: "当前不在签到活动范围"}
+			return checkin.Outcome{Status: "inactive", Message: "Outside the current check-in campaign"}
 		}
 	}
 	if status < 200 || status >= 300 {
-		return checkinFailure(fmt.Sprintf("领取端点返回 HTTP %d", status))
+		return checkinFailure(fmt.Sprintf("The claim endpoint returned HTTP %d", status))
 	}
 	d := objField(p, "data")
 	switch id {
 	case "minimax", "minimaxintl":
 		if checkinCode(objField(p, "base_resp"), "status_code") != "0" {
-			return checkinFailure("上游未确认签到成功（base_resp.status_code）")
+			return checkinFailure("The upstream didn't confirm the check-in (base_resp.status_code)")
 		}
 		switch checkinCode(d, "claim_result") {
 		case "1":
@@ -237,14 +237,14 @@ func ClaimDaily(ctx context.Context, id string, a Account, day string) checkin.O
 		case "2":
 			return checkinDone("already", day)
 		default:
-			return checkinFailure("上游签到结果缺少有效的 claim_result")
+			return checkinFailure("The upstream check-in result has no valid claim_result")
 		}
 	case "loomy":
 		if code == "100002" {
 			return checkinLogin()
 		}
 		if code != "000000" || d == nil {
-			return checkinFailure("上游未确认每日额度初始化成功")
+			return checkinFailure("The upstream didn't confirm the daily quota was initialised")
 		}
 		// A stale dailyCycleDate must never advance today's watermark.
 		coveredDay := field(d, "dailyCycleDate")
@@ -257,20 +257,20 @@ func ClaimDaily(ctx context.Context, id string, a Account, day string) checkin.O
 			}
 			if _, ok := numeric(d["dailyQuota"]); ok {
 				out := checkinDone("claimed", coveredDay)
-				out.Message = "上游已初始化每日赠送池；消耗后不回补"
+				out.Message = "The upstream has initialised the daily grant pool; it isn't refilled once spent"
 				return out
 			}
 		}
-		return checkinFailure("每日额度响应缺少领取判据，未记为成功")
+		return checkinFailure("The daily quota response has no claim criterion, so it isn't counted as success")
 	case "buddy":
 		if code != "0" || d == nil {
-			return checkinFailure("上游未确认每日领取成功")
+			return checkinFailure("The upstream didn't confirm the daily claim")
 		}
 		out := checkinDone("claimed", day)
 		out.Amount = claimAmount(d, "credit")
 		return out
 	}
-	return checkinFailure("未实现的领取响应")
+	return checkinFailure("Unhandled claim response")
 }
 
 func claimAmount(data map[string]any, keys ...string) *float64 {
@@ -289,7 +289,7 @@ func claimCodeArts(ctx context.Context, s QuotaSpec, a Account, day string) chec
 		return *failure
 	}
 	if status != 200 || (p["code"] != nil && checkinCode(p, "code") != "0") {
-		return checkinFailure("每日活动列表读取失败")
+		return checkinFailure("Reading the daily campaign list failed")
 	}
 	delivery := p
 	if p["code"] != nil {
@@ -297,7 +297,7 @@ func claimCodeArts(ctx context.Context, s QuotaSpec, a Account, day string) chec
 	}
 	items, ok := delivery["items"].([]any)
 	if !ok {
-		return checkinFailure("每日活动响应缺少 items")
+		return checkinFailure("The daily campaign response has no items")
 	}
 	for _, item := range items {
 		activity, _ := item.(map[string]any)
@@ -309,11 +309,11 @@ func claimCodeArts(ctx context.Context, s QuotaSpec, a Account, day string) chec
 			case "CLAIMED", "CONFIRMED", "CONSUMED":
 				return checkinDone("already", day)
 			}
-			return checkin.Outcome{Status: "inactive", Message: "每日活动当前不可领取"}
+			return checkin.Outcome{Status: "inactive", Message: "The daily campaign can't be claimed right now"}
 		}
 		campaign := checkinCode(activity, "campaignId")
 		if campaign == "" {
-			return checkinFailure("每日活动缺少 campaignId")
+			return checkinFailure("The daily campaign has no campaignId")
 		}
 		body, _ := json.Marshal(map[string]string{"campaignId": campaign, "channel": "IDE"})
 		s.Method, s.Path, s.Body = "POST", "/v1/ops/claim", string(body)
@@ -330,7 +330,7 @@ func claimCodeArts(ctx context.Context, s QuotaSpec, a Account, day string) chec
 			data, valid = p, true
 		}
 		if status != 200 || !valid {
-			return checkinFailure("上游未确认每日权益领取成功")
+			return checkinFailure("The upstream didn't confirm the daily entitlement claim")
 		}
 		out := checkinDone("claimed", day)
 		out.Amount = claimAmount(data, "benefitAmount", "credit", "credits", "creditAmount")
@@ -341,13 +341,13 @@ func claimCodeArts(ctx context.Context, s QuotaSpec, a Account, day string) chec
 			confirmed := checkinCode(confirm, "code") == "0" || (confirm["code"] == nil && confirm["status"] == "CONFIRMED")
 			if failure != nil || code != 200 || !confirmed {
 				out.Status = "manual"
-				out.Message = "权益已领取，确认步骤未完成，请在官方客户端核实后补签"
+				out.Message = "The entitlement was claimed but the confirmation step didn't finish; verify in the official client and check in again"
 				out.CoveredDay = ""
 			}
 		}
 		return out
 	}
-	return checkin.Outcome{Status: "inactive", Message: "未找到每日签到活动"}
+	return checkin.Outcome{Status: "inactive", Message: "No daily check-in campaign found"}
 }
 
 func claimTrae(ctx context.Context, s QuotaSpec, a Account, day string) checkin.Outcome {
@@ -360,13 +360,13 @@ func claimTrae(ctx context.Context, s QuotaSpec, a Account, day string) checkin.
 		return *failure
 	}
 	if status != 200 || checkinCode(p, "code") != "0" {
-		return checkinFailure("签到状态读取失败")
+		return checkinFailure("Reading the check-in state failed")
 	}
 	if p["checked_in"] == true {
 		return checkinDone("already", day)
 	}
 	if p["enable"] != true {
-		return checkin.Outcome{Status: "inactive", Message: "签到活动未开放"}
+		return checkin.Outcome{Status: "inactive", Message: "The check-in campaign isn't open"}
 	}
 	s.Path = "/trae/api/v2/ug/checkin_credits/claim"
 	p, status, failure = claimRequest(ctx, s, a)
@@ -374,7 +374,7 @@ func claimTrae(ctx context.Context, s QuotaSpec, a Account, day string) checkin.
 		return *failure
 	}
 	if status != 200 || checkinCode(p, "code") != "0" {
-		return checkinFailure("上游未确认签到成功，请稍后补签")
+		return checkinFailure("The upstream didn't confirm the check-in; try again later")
 	}
 	// Claim response has no amount. Do not invent a +0 reward.
 	return checkinDone("claimed", day)
@@ -396,7 +396,7 @@ func claimLobster(ctx context.Context, s QuotaSpec, a Account, day string) check
 		}
 		data := objField(p, "data")
 		if status != 200 || checkinCode(p, "code") != "0" || data == nil {
-			out := checkinFailure("签到活动响应未通过业务校验")
+			out := checkinFailure("The check-in campaign response failed business validation")
 			return nil, &out
 		}
 		return data, nil
@@ -408,11 +408,11 @@ func claimLobster(ctx context.Context, s QuotaSpec, a Account, day string) check
 	activity := objField(slot, "activity")
 	code := field(activity, "activityCode")
 	if slot["slotState"] != "available" || code == "" {
-		return checkin.Outcome{Status: "inactive", Message: "当前没有可用签到活动"}
+		return checkin.Outcome{Status: "inactive", Message: "No check-in campaign is available right now"}
 	}
 	revision, ok := numeric(activity["configRevision"])
 	if !ok {
-		return checkinFailure("签到活动缺少版本号")
+		return checkinFailure("The check-in campaign is missing a version")
 	}
 	base := "/api/client-activities/" + url.PathEscape(code)
 	s.Path = base + "/context?configRevision=" + strconv.FormatFloat(revision, 'f', -1, 64)
@@ -432,7 +432,7 @@ func claimLobster(ctx context.Context, s QuotaSpec, a Account, day string) check
 		}
 	}
 	if !allowed {
-		return checkin.Outcome{Status: "inactive", Message: "活动存在，但当前不可签到"}
+		return checkin.Outcome{Status: "inactive", Message: "The campaign exists but can't be checked in right now"}
 	}
 	body, _ := json.Marshal(map[string]any{"configRevision": revision, "idempotencyKey": uuidV4(), "payload": map[string]any{}})
 	s.Method, s.Path, s.Body = "POST", base+"/actions/check_in", string(body)

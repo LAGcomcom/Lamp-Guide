@@ -62,7 +62,7 @@ func (s *Server) aggChannelExpiry(channelID string) lane.QuotaExpiry {
 		return lane.QuotaExpiry{Never: true}
 	case q.Failed:
 		if s.logger != nil {
-			s.logger.Debugf("聚合：%s 这次读不到额度（%s）", channelID, q.Detail)
+			s.logger.Debugf("Aggregate: %s can't read quota this time (%s)", channelID, q.Detail)
 		}
 		return lane.QuotaExpiry{Failed: true}
 	}
@@ -379,9 +379,9 @@ func (s *Server) buildAggregateState(force bool) map[string]any {
 		})
 	}
 	for _, id := range s.aggExtraChannelIDs() {
-		name, baseURL, note := id, "", "没有额度到期接口，作为后备参与；不代表免费或无限额度。"
+		name, baseURL, note := id, "", "No quota expiry endpoint, so it joins as a backup; that doesn't mean free or unlimited quota."
 		if id == lane.ChannelKilo {
-			name = "Kilo 免费车道"
+			name = "Kilo free lane"
 		}
 		if p := s.aggregateProvider(id); p != nil {
 			name, baseURL = p.Name, p.BaseURL
@@ -391,7 +391,7 @@ func (s *Server) buildAggregateState(force bool) map[string]any {
 		}
 		channelRows = append(channelRows, map[string]any{
 			"id": id, "name": name, "vendor": "", "baseUrl": baseURL, "note": note,
-			"wired": true, "routable": s.channelRoutable(id), "tier": "none", "creditUnit": "无",
+			"wired": true, "routable": s.channelRoutable(id), "tier": "none", "creditUnit": "None",
 			"accounts": s.aggAccounts(id), "never": true, "expiryMs": int64(0), "readFailed": false,
 			"aggregateEnabled": aggregateChannelEnabled(cfg, id),
 		})
@@ -523,7 +523,7 @@ func (s *Server) adminAggregateSettings(w http.ResponseWriter, r *http.Request) 
 	}
 	for id := range in.ChannelEnabled {
 		if !s.aggWired(id) {
-			writeJSON(w, 400, map[string]any{"ok": false, "error": "渠道尚未接入聚合: " + id})
+			writeJSON(w, 400, map[string]any{"ok": false, "error": "The channel isn't aggregated yet: " + id})
 			return
 		}
 	}
@@ -575,7 +575,7 @@ func (s *Server) adminAggregateSettings(w http.ResponseWriter, r *http.Request) 
 		go s.Lane.RefreshWorkBuddyModels(context.Background())
 	}
 	if s.logger != nil && in.Enabled != nil {
-		s.logger.Infof("聚合路由 = %v", *in.Enabled)
+		s.logger.Infof("Aggregate routing = %v", *in.Enabled)
 	}
 	// 候选停用、顺序和聚合开关都会改变目录或能力，保存后立即刷新并同步静态配置。
 	if in.Enabled != nil || in.Excluded != nil || in.Manual != nil || len(in.ChannelEnabled) > 0 {
@@ -584,7 +584,7 @@ func (s *Server) adminAggregateSettings(w http.ResponseWriter, r *http.Request) 
 		}
 		if s.registry != nil {
 			if n := s.registry.ResyncEnabled(); n > 0 && s.logger != nil {
-				s.logger.Infof("聚合设置变化，已重新注入 %d 个已开启 Agent 的配置", n)
+				s.logger.Infof("Aggregate settings changed; re-injected the config of %d enabled agents", n)
 			}
 		}
 	}
@@ -611,7 +611,7 @@ func aggErrText(err error) string {
 		return ""
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		return "额度端点超时"
+		return "The quota endpoint timed out"
 	}
 	return err.Error()
 }

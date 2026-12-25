@@ -79,7 +79,7 @@ var (
 func StartLogin(ctx context.Context, id string) (LoginSession, error) {
 	spec, ok := SpecOf(id)
 	if !ok {
-		return LoginSession{}, errors.New("渠道 " + id + " 没有登记在本表里")
+		return LoginSession{}, errors.New("Channel " + id + " Not registered in this table")
 	}
 	switch spec.Login.Kind {
 	case LoginPaste:
@@ -112,7 +112,7 @@ func StartLogin(ctx context.Context, id string) (LoginSession, error) {
 	case LoginQoder:
 		return startQoder(ctx, spec)
 	}
-	return LoginSession{}, errors.New("未知的登录形态 " + spec.Login.Kind)
+	return LoginSession{}, errors.New("Unknown sign-in form " + spec.Login.Kind)
 }
 
 // remember 记一条会话（同渠道覆盖旧的：并发的两次登录会互相顶掉 token，
@@ -168,7 +168,7 @@ func startDevice(ctx context.Context, spec Spec) (LoginSession, error) {
 	if spec.Login.PKCE {
 		v, c, err := pkcePair()
 		if err != nil {
-			return LoginSession{}, errors.New("生成 PKCE 对失败：" + err.Error())
+			return LoginSession{}, errors.New("Generating the PKCE pair failed: " + err.Error())
 		}
 		verifier = v
 		body["code_challenge"] = c
@@ -194,11 +194,11 @@ func startDevice(ctx context.Context, spec Spec) (LoginSession, error) {
 		return LoginSession{}, err
 	}
 	if code < 200 || code >= 300 {
-		return LoginSession{}, errors.New("设备码请求失败：" + statusText(code, raw))
+		return LoginSession{}, errors.New("The device code request failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return LoginSession{}, errors.New("设备码响应无法解析：" + short(raw))
+		return LoginSession{}, errors.New("The device code response can't be parsed: " + short(raw))
 	}
 	interval := int64(5000)
 	if v, ok := numeric(payload["interval"]); ok && v > 0 {
@@ -267,11 +267,11 @@ func PollDevice(ctx context.Context, spec Spec, sess LoginSession) (string, Acco
 		return "pending", Account{}, nil
 	}
 	if code < 200 || code >= 300 {
-		return "", Account{}, errors.New("设备码轮询失败：" + statusText(code, raw))
+		return "", Account{}, errors.New("Device code polling failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return "", Account{}, errors.New("换 token 响应无法解析：" + short(raw))
+		return "", Account{}, errors.New("The token exchange response can't be parsed: " + short(raw))
 	}
 	token := field(payload, "access_token")
 	if token == "" {
@@ -280,9 +280,9 @@ func PollDevice(ctx context.Context, spec Spec, sess LoginSession) (string, Acco
 			if e == "authorization_pending" || e == "slow_down" {
 				return "pending", Account{}, nil
 			}
-			return "", Account{}, errors.New("上游拒绝换 token：" + e)
+			return "", Account{}, errors.New("The upstream refused the token exchange: " + e)
 		}
-		return "", Account{}, errors.New("换 token 响应里没有 access_token")
+		return "", Account{}, errors.New("The token exchange response has no access_token")
 	}
 	acct := Account{
 		AccessToken: token,
@@ -316,11 +316,11 @@ func startPoll(ctx context.Context, spec Spec) (LoginSession, error) {
 		return LoginSession{}, err
 	}
 	if code < 200 || code >= 300 {
-		return LoginSession{}, errors.New("发起登录失败：" + statusText(code, raw))
+		return LoginSession{}, errors.New("Starting the sign-in failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return LoginSession{}, errors.New("登录状态响应无法解析：" + short(raw))
+		return LoginSession{}, errors.New("The sign-in state response can't be parsed: " + short(raw))
 	}
 	data := flatten(payload)
 	m, _ := data.(map[string]any)
@@ -333,7 +333,7 @@ func startPoll(ctx context.Context, spec Spec) (LoginSession, error) {
 		open = field(m, "url")
 	}
 	if state == "" || open == "" {
-		return LoginSession{}, errors.New("上游没有给出 state / 授权页地址")
+		return LoginSession{}, errors.New("The upstream returned no state or authorization URL")
 	}
 	s := LoginSession{
 		Channel: spec.ID, Kind: LoginPoll,
@@ -356,11 +356,11 @@ func PollState(ctx context.Context, spec Spec, sess LoginSession) (string, Accou
 		return "", Account{}, err
 	}
 	if code < 200 || code >= 300 {
-		return "", Account{}, errors.New("登录轮询失败：" + statusText(code, raw))
+		return "", Account{}, errors.New("Sign-in polling failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return "", Account{}, errors.New("登录轮询响应无法解析：" + short(raw))
+		return "", Account{}, errors.New("The sign-in poll response can't be parsed: " + short(raw))
 	}
 	if v, ok := numeric(payload["code"]); ok && v == 11217 {
 		return "pending", Account{}, nil
@@ -373,9 +373,9 @@ func PollState(ctx context.Context, spec Spec, sess LoginSession) (string, Accou
 	}
 	if token == "" {
 		if msg := field(payload, "msg"); msg != "" {
-			return "", Account{}, errors.New("登录未完成：" + msg)
+			return "", Account{}, errors.New("Sign-in not finished: " + msg)
 		}
-		return "", Account{}, errors.New("登录未完成（响应里没有 accessToken）")
+		return "", Account{}, errors.New("Sign-in not finished (the response has no accessToken)")
 	}
 	acct := Account{
 		AccessToken: token,
@@ -435,25 +435,25 @@ func startCliFlow(ctx context.Context, spec Spec) (LoginSession, error) {
 		return LoginSession{}, err
 	}
 	if code < 200 || code >= 300 {
-		return LoginSession{}, errors.New("发起登录失败：" + statusText(code, raw))
+		return LoginSession{}, errors.New("Starting the sign-in failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return LoginSession{}, errors.New("登录状态响应无法解析：" + short(raw))
+		return LoginSession{}, errors.New("The sign-in state response can't be parsed: " + short(raw))
 	}
 	if bus, ok := numeric(payload["code"]); ok && bus != 0 {
 		msg := field(payload, "msg")
 		if msg == "" {
-			msg = "业务码 " + strconv.Itoa(int(bus))
+			msg = "business code " + strconv.Itoa(int(bus))
 		}
-		return LoginSession{}, errors.New("发起登录失败：" + msg)
+		return LoginSession{}, errors.New("Starting the sign-in failed: " + msg)
 	}
 	data := flatten(payload)
 	m, _ := data.(map[string]any)
 	flow := firstNonEmpty(field(m, "flow_id"), field(m, "flowId"))
 	open := firstNonEmpty(field(m, "authorize_url"), field(m, "authorizeUrl"))
 	if flow == "" || open == "" {
-		return LoginSession{}, errors.New("上游没有给出 flow_id / 授权页地址")
+		return LoginSession{}, errors.New("The upstream returned no flow_id or authorization URL")
 	}
 	// 轮询节奏与截止时刻都按上游说的走：上游说 2 秒就是 2 秒。写死一个数字会让
 	// 「上游调慢了限流」变成我们这边的高频打到 429。
@@ -503,19 +503,19 @@ func pollCliFlow(ctx context.Context, spec Spec, sess LoginSession) (string, Acc
 		return "pending", Account{}, nil // 单次网络抖动不当失败（与 QR 长轮询同口径）
 	}
 	if code < 200 || code >= 300 {
-		return "", Account{}, errors.New("登录轮询失败：" + statusText(code, raw))
+		return "", Account{}, errors.New("Sign-in polling failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return "", Account{}, errors.New("登录轮询响应无法解析：" + short(raw))
+		return "", Account{}, errors.New("The sign-in poll response can't be parsed: " + short(raw))
 	}
 	if bus, ok := numeric(payload["code"]); ok && bus != 0 {
 		msg := field(payload, "msg")
 		if msg == "" {
-			msg = "业务码 " + strconv.Itoa(int(bus))
+			msg = "business code " + strconv.Itoa(int(bus))
 		}
 		Forget(spec.ID)
-		return "", Account{}, errors.New("登录被上游拒了：" + msg)
+		return "", Account{}, errors.New("The upstream refused the sign-in: " + msg)
 	}
 	data := flatten(payload)
 	m, _ := data.(map[string]any)
@@ -524,7 +524,7 @@ func pollCliFlow(ctx context.Context, spec Spec, sess LoginSession) (string, Acc
 		return "pending", Account{}, nil
 	case "failed":
 		Forget(spec.ID)
-		return "", Account{}, errors.New("上游说这次授权失败（failed），重新发起一次")
+		return "", Account{}, errors.New("The upstream says this authorization failed; start it again")
 	}
 	// ready：token 是 zcode 自己的 jwt，zai.access_token 是业务登录换取的那一份。
 	jwt := field(m, "token")
@@ -535,10 +535,10 @@ func pollCliFlow(ctx context.Context, spec Spec, sess LoginSession) (string, Acc
 	if jwt == "" {
 		forget := field(payload, "msg")
 		if forget == "" {
-			forget = "响应里没有 token"
+			forget = "The response has no token"
 		}
 		Forget(spec.ID)
-		return "", Account{}, errors.New("登录未完成：" + forget)
+		return "", Account{}, errors.New("Sign-in not finished: " + forget)
 	}
 	extra := map[string]string{"device_mid": uuidV4()}
 	if zai != "" {
@@ -601,7 +601,7 @@ func startPKCE(spec Spec) (LoginSession, error) {
 	if err != nil {
 		// 端口被占/被防火墙挡：如实报，不悄悄换一条「贴 Key」的路——
 		// 那会让用户以为这家支持贴 Key，而实际上只能走浏览器。
-		return LoginSession{}, errors.New("本机回环监听失败：" + err.Error())
+		return LoginSession{}, errors.New("Binding the local loopback failed: " + err.Error())
 	}
 	port := ln.Addr().(*net.TCPAddr).Port
 	state := uuidV4()
@@ -639,7 +639,7 @@ func startPKCE(spec Spec) (LoginSession, error) {
 			machineID, deviceID, err := traeLoginIdentity()
 			if err != nil {
 				ln.Close()
-				return LoginSession{}, errors.New("生成 trae 设备标识失败：" + err.Error())
+				return LoginSession{}, errors.New("Generating the TRAE device id failed: " + err.Error())
 			}
 			traceID := machineID + deviceID
 			if len(traceID) > 16 {
@@ -738,25 +738,25 @@ func serveCallback(ln net.Listener, spec Spec, state string) {
 			codeTab[spec.ID+"|"+state] = "!" + e
 			codeMu.Unlock()
 			w.WriteHeader(400)
-			_, _ = io.WriteString(w, "授权被拒绝："+e+"，可以关掉这个页面了。")
+			_, _ = io.WriteString(w, "Authorization was refused: "+e+", you can close this page now.")
 			return
 		}
 		if q.Get("state") != state {
 			// state 不匹配是 CSRF 形态：**不**写进槽位，也不提示「成功了」。
 			w.WriteHeader(400)
-			_, _ = io.WriteString(w, "state 不匹配，这次回调被丢弃。")
+			_, _ = io.WriteString(w, "The state didn't match, so this callback was dropped.")
 			return
 		}
 		code := q.Get("code")
 		if code == "" {
 			w.WriteHeader(400)
-			_, _ = io.WriteString(w, "回调里没有 code。")
+			_, _ = io.WriteString(w, "The callback carries no code.")
 			return
 		}
 		codeMu.Lock()
 		codeTab[spec.ID+"|"+state] = code
 		codeMu.Unlock()
-		_, _ = io.WriteString(w, "授权已收到，可以关掉这个页面回到面板了。")
+		_, _ = io.WriteString(w, "Authorization received; you can close this page and go back to the dashboard.")
 	})
 	srv.Handler = mux
 	go func() {
@@ -779,7 +779,7 @@ func PollPKCE(ctx context.Context, spec Spec, sess LoginSession) (string, Accoun
 		return "pending", Account{}, nil
 	}
 	if strings.HasPrefix(code, "!") {
-		return "", Account{}, errors.New("授权被拒绝：" + strings.TrimPrefix(code, "!"))
+		return "", Account{}, errors.New("Authorization was refused: " + strings.TrimPrefix(code, "!"))
 	}
 	redirect := "http://127.0.0.1:" + strconv.Itoa(sess.LocalPort) + spec.Login.CallbackPath
 	body := map[string]any{
@@ -798,11 +798,11 @@ func PollPKCE(ctx context.Context, spec Spec, sess LoginSession) (string, Accoun
 		return "", Account{}, err
 	}
 	if code2 < 200 || code2 >= 300 {
-		return "", Account{}, errors.New("换 token 失败：" + statusText(code2, raw))
+		return "", Account{}, errors.New("Token exchange failed: " + statusText(code2, raw))
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return "", Account{}, errors.New("换 token 响应无法解析：" + short(raw))
+		return "", Account{}, errors.New("The token exchange response can't be parsed: " + short(raw))
 	}
 	tok := field(payload, "access_token")
 	if tok == "" {
@@ -813,7 +813,7 @@ func PollPKCE(ctx context.Context, spec Spec, sess LoginSession) (string, Accoun
 		}
 	}
 	if tok == "" {
-		return "", Account{}, errors.New("换 token 响应里没有 access_token：" + short(raw))
+		return "", Account{}, errors.New("The token exchange response has no access_token: " + short(raw))
 	}
 	acct := Account{
 		AccessToken: tok,
@@ -852,7 +852,7 @@ func startQR(ctx context.Context, spec Spec) (LoginSession, error) {
 		return LoginSession{}, err
 	}
 	if code < 200 || code >= 300 {
-		return LoginSession{}, errors.New("二维码请求失败：" + statusText(code, raw))
+		return LoginSession{}, errors.New("The QR request failed: " + statusText(code, raw))
 	}
 	var payload map[string]any
 	_ = json.Unmarshal(raw, &payload)
@@ -865,7 +865,7 @@ func startQR(ctx context.Context, spec Spec) (LoginSession, error) {
 	if uuidVal == "" {
 		// 上游没给 uuid：如实报「这一家要扫码，但取图端点这次没给句柄」，
 		// 而不是展示一个永远轮询不到结果的空二维码。
-		return LoginSession{}, errors.New("上游没有给出二维码句柄（uuid）")
+		return LoginSession{}, errors.New("The upstream returned no QR handle (uuid)")
 	}
 	s := LoginSession{
 		Channel: spec.ID, Kind: LoginQR,
@@ -906,7 +906,7 @@ func pollWechatQR(ctx context.Context, spec Spec, sess LoginSession) (string, Ac
 		return "pending", Account{}, nil
 	}
 	if code != 200 {
-		return "", Account{}, errors.New("扫码轮询失败：" + statusText(code, raw))
+		return "", Account{}, errors.New("QR polling failed: " + statusText(code, raw))
 	}
 	// 微信的响应是 `window.wx_errcode=…;window.wx_code='…'` 这种脚本片段。
 	text := string(raw)
@@ -921,7 +921,7 @@ func pollWechatQR(ctx context.Context, spec Spec, sess LoginSession) (string, Ac
 		codeVal = between(text, `wx_code="`, `"`)
 	}
 	if codeVal == "" {
-		return "", Account{}, errors.New("扫码回调里没有 code")
+		return "", Account{}, errors.New("The QR callback carries no code")
 	}
 	// 拿到微信 code 只是第一段：这一家的会话由讯飞账号端点下发（HMAC-SHA1 签名），
 	// 已绑手机号的那一支直接用 skip 换回来；未绑的那一支把原因带出来（差一次短信）。
@@ -964,7 +964,7 @@ const (
 func postLoomyAccount(ctx context.Context, path string, param map[string]any) (map[string]any, error) {
 	trace, err := randomHex(16)
 	if err != nil {
-		return nil, errors.New("生成 traceid 失败：" + err.Error())
+		return nil, errors.New("Generating the traceid failed: " + err.Error())
 	}
 	body := map[string]any{
 		"base": map[string]any{
@@ -988,15 +988,15 @@ func postLoomyAccount(ctx context.Context, path string, param map[string]any) (m
 	}
 	code, raw, err := HTTPPost(ctx, loomyAccountBase+path, dst, txt)
 	if err != nil {
-		return nil, errors.New("讯飞账号请求失败：" + err.Error())
+		return nil, errors.New("The iFlytek account request failed: " + err.Error())
 	}
 	var payload map[string]any
 	if json.Unmarshal(raw, &payload) != nil {
-		return nil, errors.New("讯飞账号响应不是 JSON（" + strconv.Itoa(code) + "）：" + short(raw))
+		return nil, errors.New("The iFlytek account response isn't JSON (" + strconv.Itoa(code) + "）：" + short(raw))
 	}
 	// 信封：{code, desc, data}。code 非 0 一律是失败，desc 就是出路。
 	if c := field(payload, "code"); c != "0" {
-		return nil, errors.New(firstNonEmpty(field(payload, "desc"), "讯飞账号请求失败："+short(raw)))
+		return nil, errors.New(firstNonEmpty(field(payload, "desc"), "The iFlytek account request failed: "+short(raw)))
 	}
 	if d, ok := payload["data"].(map[string]any); ok {
 		return d, nil
@@ -1009,10 +1009,10 @@ func loomySession(d map[string]any) (Account, error) {
 	session := field(d, "session")
 	userid := firstNonEmpty(field(d, "userid"), field(d, "userId"))
 	if session == "" {
-		return Account{}, errors.New("讯飞登录响应缺少 session")
+		return Account{}, errors.New("The iFlytek sign-in response has no session")
 	}
 	if userid == "" {
-		return Account{}, errors.New("讯飞登录响应缺少 userid")
+		return Account{}, errors.New("The iFlytek sign-in response has no userid")
 	}
 	return Account{
 		ID:          userid,
@@ -1036,11 +1036,11 @@ func bindLoomyWechat(ctx context.Context, code string) (Account, error) {
 	}
 	rcode := field(d, "rcode")
 	if rcode == "" {
-		return Account{}, errors.New("微信授权响应缺少 rcode")
+		return Account{}, errors.New("The WeChat authorization response has no rcode")
 	}
 	if bind, _ := numeric(d["bind"]); bind != 1 {
-		return Account{}, errors.New("这个微信还没绑定讯飞手机号（rcode " + short([]byte(rcode)) +
-			"）：先在 Loomy 客户端里绑一次手机号，或直接从客户端抄 session 贴进来")
+		return Account{}, errors.New("This WeChat hasn't bound an iFlytek phone number (rcode " + short([]byte(rcode)) +
+			"): bind a phone number once in the Loomy client, or copy the session from the client and paste it here")
 	}
 	skip, err := postLoomyAccount(ctx, "/login/thirdAccount/bind/skip", map[string]any{
 		"rcode": rcode, "expire": loomySessionTTL,
@@ -1079,7 +1079,7 @@ func pollQRCode(ctx context.Context, spec Spec, sess LoginSession) (string, Acco
 	switch field(d, "status") {
 	case "canceled":
 		Forget(spec.ID)
-		return "", Account{}, errors.New("扫码登录被取消，重新发起一次")
+		return "", Account{}, errors.New("The QR sign-in was cancelled; start it again")
 	case "success":
 		tok := firstNonEmpty(field(d, "access_token"), field(d, "accessToken"))
 		if tok == "" {
@@ -1208,15 +1208,15 @@ func between(text, a, b string) string {
 func Poll(ctx context.Context, id string) (string, Account, error) {
 	sess, ok := Session(id)
 	if !ok {
-		return "", Account{}, errors.New("没有进行中的登录")
+		return "", Account{}, errors.New("No sign-in in progress")
 	}
 	if time.Since(time.UnixMilli(sess.StartedAtMS)) > loginTTL {
 		Forget(id)
-		return "", Account{}, errors.New("登录已超时，请重新开始")
+		return "", Account{}, errors.New("Sign-in timed out, please start again")
 	}
 	spec, ok := SpecOf(id)
 	if !ok {
-		return "", Account{}, errors.New("渠道 " + id + " 没有登记在本表里")
+		return "", Account{}, errors.New("Channel " + id + " Not registered in this table")
 	}
 	switch sess.Kind {
 	case LoginDevice:
@@ -1236,7 +1236,7 @@ func Poll(ctx context.Context, id string) (string, Account, error) {
 	case LoginQoder:
 		return pollQoder(ctx, spec, sess)
 	case LoginPaste:
-		return "", Account{}, errors.New("贴 Key 形态没有轮询：直接把 Key 提交给面板")
+		return "", Account{}, errors.New("The paste-key form has no polling: the key goes straight to the dashboard")
 	}
-	return "", Account{}, errors.New("未知的登录形态 " + sess.Kind)
+	return "", Account{}, errors.New("Unknown sign-in form " + sess.Kind)
 }

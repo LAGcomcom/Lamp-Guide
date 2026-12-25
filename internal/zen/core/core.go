@@ -98,12 +98,12 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 	// dumps — trim them to the recommended picks so the 模型 page shows only
 	// what was actually chosen.
 	if n := gateway.MigrateProviderSelections(st); n > 0 {
-		logger.Infof("已按推荐列表精简 %d 个自定义供应商的模型（旧版保存了整个目录）", n)
+		logger.Infof("Trimmed the custom provider models to the recommended list for %d providers (the old version saved the whole catalog)", n)
 	}
 	if !opts.DisableDesktop {
 		update.CleanupBackup() // remove the previous binary left by 一键更新
 	}
-	logger.Infof("zen-gate %s 启动 (port %d, proxy %s)", gateway.Version, cfg.Port, cfg.ProxyMode)
+	logger.Infof("zen-gate %s started (port %d, proxy %s)", gateway.Version, cfg.Port, cfg.ProxyMode)
 
 	cctx, cancel := context.WithCancel(ctx)
 	c := &Core{Store: st, Logger: logger, opts: opts, ctx: cctx, cancel: cancel}
@@ -159,12 +159,12 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 			actx, acancel := context.WithTimeout(context.Background(), 3*time.Minute)
 			defer acancel()
 			if err := mgr.Apply(actx); err != nil {
-				logger.Errorf("订阅轮询启动失败: %v", err)
+				logger.Errorf("Starting subscription rotation failed: %v", err)
 				return
 			}
 			if cfg.ProxyMode == "rotate" {
 				lane.SetRotator(mgr)
-				logger.Infof("订阅轮询已启动(%d 个健康节点)", mgr.Healthy())
+				logger.Infof("Subscription rotation started (%d healthy nodes)", mgr.Healthy())
 			}
 		}()
 	}
@@ -219,9 +219,9 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 	gw.SetAutostartState(agents.AutostartEnabled)
 
 	stateText := func(s string) string {
-		return map[string]string{lane.StateAvailable: "可用", lane.StateUnknown: "未知",
-			lane.StateThrottled: "暂时限流·可重试", lane.StateRegionBlock: "地区受限",
-			lane.StateUnavailable: "不可用"}[s]
+		return map[string]string{lane.StateAvailable: "Available", lane.StateUnknown: "Unknown",
+			lane.StateThrottled: "temporarily rate limited, retryable", lane.StateRegionBlock: "Region blocked",
+			lane.StateUnavailable: "Unavailable"}[s]
 	}
 	notifyUser := func(title, body string) {
 		if opts.OnNotify != nil {
@@ -230,12 +230,12 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 	}
 	ln.OnProbeEdge = func(model, from, to string) {
 		if model == "" {
-			logger.Warnf("免费车道整轮 429 限额，探测进入指数退避")
-			notifyUser("免费车道已达限额", "本轮探测全部 429，稍后自动恢复")
+			logger.Warnf("The whole free lane hit the 429 limit; probing backs off exponentially")
+			notifyUser("The free lane has hit its limit", "Every probe this round returned 429; it recovers automatically later")
 			return
 		}
-		logger.Infof("模型状态变化: %s %s → %s", model, stateText(from), stateText(to))
-		notifyUser("模型状态变化", fmt.Sprintf("%s: %s → %s", model, stateText(from), stateText(to)))
+		logger.Infof("Model state changed: %s %s → %s", model, stateText(from), stateText(to))
+		notifyUser("Model state change", fmt.Sprintf("%s: %s → %s", model, stateText(from), stateText(to)))
 	}
 
 	syncEndpoints := func() {
@@ -250,7 +250,7 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 			// every probe round is cheap. It also injects once at boot, which
 			// propagates rule-shape fixes to agents enabled under an earlier build.
 			if n := reg.ResyncEnabled(); n > 0 {
-				logger.Infof("模型清单更新，已重新注入 %d 个已开启 Agent 的配置", n)
+				logger.Infof("The model list updated; re-injected the config of %d enabled agents", n)
 			}
 		}
 		if opts.OnTrayStatus != nil {
@@ -287,10 +287,10 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 		return chprov.QoderCredentials(st.Config().ChannelAccounts)
 	})
 	if qoderHubErr != nil {
-		logger.Infof("内置 Qoder 网关未启动: %v", qoderHubErr)
+		logger.Infof("The built-in Qoder gateway isn't running: %v", qoderHubErr)
 	} else {
 		c.qoderHub = qoderHub
-		logger.Infof("内置 Qoder 网关就绪 (127.0.0.1:8095)")
+		logger.Infof("The built-in Qoder gateway is ready (127.0.0.1:8095)")
 	}
 	// The managed Qoder provider lists through the local hub, so discover its
 	// complete catalog only after that listener has been started.
@@ -298,11 +298,11 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 		catalogCtx, cancel := context.WithTimeout(cctx, time.Minute)
 		defer cancel()
 		if _, err := gw.RefreshProviderCatalogs(catalogCtx); err != nil {
-			logger.Warnf("完整模型目录保存失败: %v", err)
+			logger.Warnf("Saving the full model catalog failed: %v", err)
 		}
 	}()
 	if lan := gw.LANBaseURL(); lan != "" {
-		logger.Infof("局域网 API 可用: %s", lan)
+		logger.Infof("LAN API available: %s", lan)
 	}
 
 	// periodic stats flush
@@ -336,8 +336,8 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 			}
 			gw.SetUpdateState(has, ver, url)
 			if has && cfg.LastVersion != ver {
-				logger.Infof("发现新版本 %s (当前 %s)", ver, gateway.Version)
-				notifyUser("Zen Gate 有新版本 "+ver, "当前 "+gateway.Version+" · 打开管理页查看下载链接")
+				logger.Infof("New version %s found (current %s)", ver, gateway.Version)
+				notifyUser("A new Zen Gate version is available "+ver, "Current "+gateway.Version+" · open the dashboard for the download link")
 				st.Mutate(func(c *store.Config) { c.LastVersion = ver })
 				_ = st.Save()
 				syncEndpoints()
@@ -371,12 +371,12 @@ func Start(ctx context.Context, opts Options) (*Core, error) {
 		}
 		items, err := announce.Fetch(cctx, feed, lane.Client())
 		if err != nil {
-			logger.Warnf("公告拉取失败: %v", err)
+			logger.Warnf("Fetching announcements failed: %v", err)
 			return
 		}
 		gw.SetAnnouncements(items)
 		if len(items) > 0 {
-			logger.Infof("公告已更新: %d 条生效中", len(items))
+			logger.Infof("Announcements updated: %d active", len(items))
 		}
 	}
 	gw.SetAnnouncementPull(pullAnnouncements)
@@ -502,5 +502,5 @@ func trayStatus(st *store.Store, ln *lane.Lane) string {
 	if d, ok := days[today]; ok {
 		tok = d.Output
 	}
-	return fmt.Sprintf("运行中 · 今日输出 %d tok · %d 模型可用", tok, len(ln.ServableModels()))
+	return fmt.Sprintf("Running · %d tok output today · %d models available", tok, len(ln.ServableModels()))
 }

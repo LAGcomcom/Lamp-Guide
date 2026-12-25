@@ -32,7 +32,7 @@ func gatewayErrorText(body []byte, status int) string {
 	if text := strings.TrimSpace(string(body)); text != "" && len(text) < 400 {
 		return text
 	}
-	return fmt.Sprintf("网关返回 %d", status)
+	return fmt.Sprintf("The gateway returned %d", status)
 }
 
 // handleGateway is the page's only door into the gateway.
@@ -45,7 +45,7 @@ func gatewayErrorText(body []byte, status int) string {
 func (c *Center) handleGateway(raw json.RawMessage) *Envelope {
 	b := c.gateway
 	if b == nil {
-		return fail(CodeGatewayDown, "网关没有启动")
+		return fail(CodeGatewayDown, "The gateway isn't running")
 	}
 
 	var args struct {
@@ -58,19 +58,19 @@ func (c *Center) handleGateway(raw json.RawMessage) *Envelope {
 		LoadFrom string `json:"loadFrom"`
 	}
 	if len(raw) == 0 || string(raw) == "null" {
-		return fail(CodeBadPayload, "缺少 path")
+		return fail(CodeBadPayload, "Missing path")
 	}
 	if err := json.Unmarshal(raw, &args); err != nil {
-		return fail(CodeBadPayload, "参数不是合法 JSON："+err.Error())
+		return fail(CodeBadPayload, "The parameters aren't valid JSON: "+err.Error())
 	}
 	if args.Path == "" {
-		return fail(CodeBadPayload, "缺少 path")
+		return fail(CodeBadPayload, "Missing path")
 	}
 
 	var body any
 	if len(args.Body) > 0 && string(args.Body) != "null" {
 		if err := json.Unmarshal(args.Body, &body); err != nil {
-			return fail(CodeBadPayload, "body 不是合法 JSON："+err.Error())
+			return fail(CodeBadPayload, "The body isn't valid JSON: "+err.Error())
 		}
 	}
 	if args.LoadFrom != "" {
@@ -78,16 +78,16 @@ func (c *Center) handleGateway(raw json.RawMessage) *Envelope {
 		// 网关的 import 路由，所以"不是合法配置文件"仍然由它那句话报出来。
 		fileRaw, err := os.ReadFile(args.LoadFrom)
 		if err != nil {
-			return fail(CodeIOError, "读取文件失败："+err.Error())
+			return fail(CodeIOError, "Reading the file failed: "+err.Error())
 		}
 		if err := json.Unmarshal(fileRaw, &body); err != nil {
-			return fail(CodeParseFailed, "文件不是合法 JSON："+err.Error())
+			return fail(CodeParseFailed, "The file isn't valid JSON: "+err.Error())
 		}
 	}
 
 	status, out, err := b.AdminRequest(args.Path, body)
 	if err != nil {
-		return fail(CodeGatewayDown, "网关调用失败："+err.Error())
+		return fail(CodeGatewayDown, "The gateway call failed: "+err.Error())
 	}
 	if isFailureStatus(status) {
 		// 404/500 这类回答不带 ok 字段，只看 {"ok":} 会让页面把"路由不存在"
@@ -98,7 +98,7 @@ func (c *Center) handleGateway(raw json.RawMessage) *Envelope {
 	if args.SaveTo != "" {
 		// 导出：网关回的是附件字节，原样落盘，不经过 JSON 再拼一遍。
 		if err := os.WriteFile(args.SaveTo, out, 0o644); err != nil {
-			return fail(CodeIOError, "写入文件失败："+err.Error())
+			return fail(CodeIOError, "Writing the file failed: "+err.Error())
 		}
 		return ok(map[string]any{"path": args.SaveTo, "bytes": len(out)})
 	}

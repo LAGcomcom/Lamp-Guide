@@ -80,7 +80,7 @@ func (s *Server) refreshNativeCatalogs(ctx context.Context) CatalogRefreshReport
 			}
 			fresh, err := s.prepareNative(ctx, id, a, false)
 			if err != nil {
-				next[nativeCatalogKey(id, a)] = nativeCatalogEntry{Error: "账号需重新登录或续期失败"}
+				next[nativeCatalogKey(id, a)] = nativeCatalogEntry{Error: "The account needs a new sign-in, or the renewal failed"}
 				failed = true
 				continue
 			}
@@ -140,7 +140,7 @@ func (s *Server) prepareNative(ctx context.Context, id string, a chprov.Account,
 		}
 	}
 	if !found {
-		return a, fmt.Errorf("账号已退出")
+		return a, fmt.Errorf("The account signed out")
 	}
 	var fresh chprov.Account
 	var err error
@@ -176,18 +176,18 @@ func (s *Server) prepareNative(ctx context.Context, id string, a chprov.Account,
 		}
 	})
 	if !updated {
-		return a, fmt.Errorf("账号在续期期间发生变化")
+		return a, fmt.Errorf("The account changed during renewal")
 	}
 	if err = s.Store.Save(); err != nil {
-		return a, fmt.Errorf("凭据保存失败，未发送模型请求")
+		return a, fmt.Errorf("Saving the credential failed; no model request was sent")
 	}
 	return fresh, nil
 }
 
 func (s *Server) nativeTurn(ctx context.Context, req lane.Request, id, model string, emit func(lane.Chunk)) (lane.Outcome, *lane.UpstreamError) {
-	last := &lane.UpstreamError{Code: lane.CodeCredential, Message: "渠道没有已登录且可用的账号"}
+	last := &lane.UpstreamError{Code: lane.CodeCredential, Message: "The channel has no signed-in, usable account"}
 	if !aggregateChannelEnabled(s.Store.Config(), id) {
-		return lane.Outcome{}, &lane.UpstreamError{Code: lane.CodeClient, Message: "渠道已停用聚合"}
+		return lane.Outcome{}, &lane.UpstreamError{Code: lane.CodeClient, Message: "The channel has left aggregation"}
 	}
 	quotas := s.chanQuotas(id)
 	accts := s.chanAccounts(id).Usable()
@@ -200,7 +200,7 @@ func (s *Server) nativeTurn(ctx context.Context, req lane.Request, id, model str
 	})
 	for _, a := range accts {
 		if ctx.Err() != nil {
-			return lane.Outcome{}, &lane.UpstreamError{Code: lane.CodeAborted, Message: "已取消"}
+			return lane.Outcome{}, &lane.UpstreamError{Code: lane.CodeAborted, Message: "Cancelled"}
 		}
 		q := quotas[a.Key()]
 		if !q.Never && !(q.Known && q.ExpiryMS > time.Now().UnixMilli()) {
@@ -286,7 +286,7 @@ func (s *Server) nativeTurn(ctx context.Context, req lane.Request, id, model str
 			emit(chunk)
 		})
 		if upstreamErr == nil && finish == "" {
-			upstreamErr = &lane.UpstreamError{Code: lane.CodeTransport, Message: "上游未返回有效的结束事件"}
+			upstreamErr = &lane.UpstreamError{Code: lane.CodeTransport, Message: "The upstream returned no valid end event"}
 		}
 		s.recordRelay(ctx, p, model, req.Agent, finish != "", usage, 0, finish, upstreamErr)
 		out := lane.Outcome{Usage: usage, Finish: finish, ServedModel: id + "/" + model}

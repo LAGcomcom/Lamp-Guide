@@ -40,7 +40,7 @@ type openCodeRequest struct {
 type openCodeRequestKey struct{}
 
 func DefaultOpenCodeAccount() chprov.Account {
-	return chprov.Account{ID: OpenCodeAnonymousID, Nickname: "默认匿名通道", AccessToken: "public", Source: "builtin"}
+	return chprov.Account{ID: OpenCodeAnonymousID, Nickname: "Default anonymous channel", AccessToken: "public", Source: "builtin"}
 }
 
 func OpenCodeIdentity(a chprov.Account) string {
@@ -56,17 +56,17 @@ func NormalizeOpenCodeProxy(raw string) (string, error) {
 	}
 	u, err := url.Parse(raw)
 	if err != nil {
-		return "", fmt.Errorf("代理地址无法解析")
+		return "", fmt.Errorf("The proxy address can't be parsed")
 	}
 	if u.Scheme == "socks5h" {
 		u.Scheme = "socks5"
 	}
 	if u.Scheme != "http" && u.Scheme != "https" && u.Scheme != "socks5" {
-		return "", fmt.Errorf("仅支持 HTTP、HTTPS、SOCKS5 代理")
+		return "", fmt.Errorf("Only HTTP, HTTPS and SOCKS5 proxies are supported")
 	}
 	p, err := strconv.Atoi(u.Port())
 	if u.Hostname() == "" || err != nil || p < 1 || p > 65535 || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
-		return "", fmt.Errorf("请填写有效的主机和端口，例如 http://127.0.0.1:7897")
+		return "", fmt.Errorf("Enter a valid host and port, e.g. http://127.0.0.1:7897")
 	}
 	u.Path = ""
 	return u.String(), nil
@@ -75,15 +75,15 @@ func NormalizeOpenCodeProxy(raw string) (string, error) {
 func OpenCodeProxyLabel(a chprov.Account) string {
 	switch a.Extra["oc_proxy_mode"] {
 	case "direct":
-		return "直连"
+		return "Direct"
 	case "custom":
 		u, err := url.Parse(a.Extra["oc_proxy_url"])
 		if err != nil || u.Host == "" {
-			return "代理配置无效"
+			return "The proxy configuration is invalid"
 		}
 		return u.Scheme + "://" + u.Host
 	default:
-		return "跟随全局代理"
+		return "Follow the global proxy"
 	}
 }
 
@@ -101,7 +101,7 @@ func OpenCodeClient(a chprov.Account) (*http.Client, error) {
 		u, _ := url.Parse(raw)
 		t.Proxy = http.ProxyURL(u)
 	} else if mode != "direct" {
-		return nil, fmt.Errorf("未知代理模式")
+		return nil, fmt.Errorf("Unknown proxy mode")
 	}
 	return &http.Client{Transport: t}, nil
 }
@@ -275,7 +275,7 @@ func openCodeResult(a chprov.Account, err error) OpenCodeState {
 	ue := asUpstream(err)
 	s.State = StateUnknown
 	// Network errors can contain proxy passwords; only expose a stable error class.
-	s.Detail = "请求失败（" + ue.Code + "）"
+	s.Detail = "Request failed (" + ue.Code + "）"
 	switch ue.Code {
 	case CodeQuota:
 		s.State = StateThrottled
@@ -286,11 +286,11 @@ func openCodeResult(a chprov.Account, err error) OpenCodeState {
 		s.Until = time.Now().Add(time.Duration(wait) * time.Second).UnixMilli()
 	case CodeCredential:
 		s.State = StateUnavailable
-		s.Detail = "凭据被上游拒绝"
+		s.Detail = "The credential was refused by the upstream"
 		s.Until = time.Now().Add(5 * time.Minute).UnixMilli()
 	case CodeRegion:
 		s.State = StateRegionBlock
-		s.Detail = "当前出口地区受限"
+		s.Detail = "The current egress is region-restricted"
 		s.Until = time.Now().Add(time.Minute).UnixMilli()
 	}
 	return s
@@ -365,7 +365,7 @@ func (l *Lane) openCodePost(ctx context.Context, path string, body map[string]an
 	if last != nil {
 		return nil, last
 	}
-	return nil, &UpstreamError{Code: CodeQuota, Message: "OpenCode 通道已停用或该模型仍在冷却", RetryAfter: 30}
+	return nil, &UpstreamError{Code: CodeQuota, Message: "The OpenCode channel is disabled, or this model is still cooling down", RetryAfter: 30}
 }
 
 // ProbeOpenCode bypasses local cooldown for exactly one explicitly selected slot.
@@ -380,13 +380,13 @@ func (l *Lane) ProbeOpenCode(ctx context.Context, key, model string) (OpenCodeSt
 	}
 	l.ocMu.Unlock()
 	if picked == nil {
-		return OpenCodeState{}, fmt.Errorf("账号不存在")
+		return OpenCodeState{}, fmt.Errorf("Account not found")
 	}
 	if picked.client == nil {
-		return OpenCodeState{}, fmt.Errorf("代理配置无效")
+		return OpenCodeState{}, fmt.Errorf("The proxy configuration is invalid")
 	}
 	if picked.account.AccessToken == "" {
-		return OpenCodeState{}, fmt.Errorf("账号缺少凭据")
+		return OpenCodeState{}, fmt.Errorf("The account has no credentials")
 	}
 	cat, _, _ := l.Snapshot()
 	var entry *ModelInfo
@@ -397,7 +397,7 @@ func (l *Lane) ProbeOpenCode(ctx context.Context, key, model string) (OpenCodeSt
 		}
 	}
 	if entry == nil {
-		return OpenCodeState{}, fmt.Errorf("请选择 OpenCode 目录中的对话模型")
+		return OpenCodeState{}, fmt.Errorf("Pick a chat model from the OpenCode directory")
 	}
 	cctx := context.WithValue(ctx, openCodeRequestKey{}, openCodeRequest{picked.account, picked.client})
 	r := ProbeModel(cctx, *entry)

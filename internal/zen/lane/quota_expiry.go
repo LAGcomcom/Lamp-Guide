@@ -186,7 +186,7 @@ func hasBalance(v any, depth int) bool {
 func (l *Lane) WorkBuddyExpiry(ctx context.Context) (QuotaExpiry, error) {
 	acct, ok := l.workBuddyReady()
 	if !ok {
-		return QuotaExpiry{}, errors.New("WorkBuddy 账号未登录或已停用")
+		return QuotaExpiry{}, errors.New("The WorkBuddy account isn't signed in or is disabled")
 	}
 	type result struct {
 		code int
@@ -208,11 +208,11 @@ func (l *Lane) WorkBuddyExpiry(ctx context.Context) (QuotaExpiry, error) {
 		return QuotaExpiry{}, res.err
 	}
 	if res.code != 200 {
-		return QuotaExpiry{}, errors.New("积分查询返回 HTTP " + strconv.Itoa(res.code))
+		return QuotaExpiry{}, errors.New("The credits query returned HTTP " + strconv.Itoa(res.code))
 	}
 	var payload map[string]any
 	if json.Unmarshal(res.body, &payload) != nil {
-		return QuotaExpiry{}, errors.New("积分响应无法解析")
+		return QuotaExpiry{}, errors.New("The credits response can't be parsed")
 	}
 	q := chprov.ParseQuota("workbuddy", res.body)
 	if q.Failed {
@@ -238,14 +238,14 @@ func QoderExpiry(ctx context.Context, get func(string) (int, []byte, error)) (Qu
 		return QuotaExpiry{}, err
 	}
 	if code == 401 {
-		return QuotaExpiry{}, errors.New("sidecar 的额度 token 已过期")
+		return QuotaExpiry{}, errors.New("The sidecar's quota token has expired")
 	}
 	if code != 200 {
-		return QuotaExpiry{}, errors.New("额度端点返回 HTTP " + strconv.Itoa(code))
+		return QuotaExpiry{}, errors.New("The quota endpoint returned HTTP " + strconv.Itoa(code))
 	}
 	var payload map[string]any
 	if json.Unmarshal(body, &payload) != nil {
-		return QuotaExpiry{}, errors.New("额度响应无法解析")
+		return QuotaExpiry{}, errors.New("The quota response can't be parsed")
 	}
 	data, _ := payload["data"].(map[string]any)
 	if data == nil {

@@ -270,7 +270,7 @@ export function Menu({ items = [] } = {}) {
 export function Dialog({
   title = '',
   content = null,
-  primaryLabel = '确定',
+  primaryLabel = 'OK',
   onPrimary = null,
   secondaryLabel = null,
   onSecondary = null

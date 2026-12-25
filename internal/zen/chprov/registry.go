@@ -230,8 +230,8 @@ var specs = []Spec{
 			Headers: buddyHeaders("www.workbuddy.ai", "codebuddy", "WorkBuddy/5.5.2 WorkBuddy AI/5.5.2 CLI/5.5.2")},
 		Login: LoginSpec{Kind: LoginPoll, StartURL: "https://www.workbuddy.ai/v2/plugin/auth/state?platform=CLI",
 			PollURL: "https://www.workbuddy.ai/v2/plugin/auth/token",
-			Note:    "上游铸一个 state 与 authUrl，用户在浏览器完成登录，这里轮询换 token。"},
-		Note: "计费资源包带 deductionEndTime。国际版没有签到接口（只有用量通知）。",
+			Note:    "The upstream mints a state and an authUrl; the user signs in in the browser and this side polls to exchange the token."},
+		Note: "Billing resource packs carry deductionEndTime. The international edition has no check-in endpoint (usage notices only).",
 	},
 	{
 		ID: "qoder", Tier: TierExpiry,
@@ -241,18 +241,18 @@ var specs = []Spec{
 		// 与其余 28 家同形 —— 不再有「由网关托管、不在凭据表里」这一档。
 		Login: LoginSpec{Kind: LoginQoder,
 			AuthURL: "https://qoder.cn/users/sign-in",
-			Note:    "浏览器授权：打开登录页并确认后，本机每 2 秒问一次授权结果；换到 token 后自动铸 cosy 凭据。"},
+			Note:    "Browser authorization: the sign-in page opens, this machine polls for the result every 2 seconds, and the token is exchanged for cosy credentials."},
 		ExtraKeys: []string{"cosy_key", "encrypt_user_info", "machine_id", "uid"},
-		Note:      "两站共用同一份实现与同一份额度；上游 userQuota 的 expiresAt 是永久哨兵（9999-12-31），入口处折算成 Never。",
+		Note:      "Both sites share one implementation and one quota; the upstream userQuota expiresAt is a permanent sentinel (9999-12-31), folded to Never on entry.",
 	},
 	{
 		ID: "qodercn", Tier: TierExpiry,
 		Quota: QuotaSpec{BaseURL: "http://127.0.0.1:8095", Path: "/quota", Method: "GET", Auth: AuthCustom},
 		Login: LoginSpec{Kind: LoginQoder,
 			AuthURL: "https://qoder.cn/users/sign-in",
-			Note:    "与 qoder 共用同一个实现与同一份额度，两条渠道各自折算。"},
+			Note:    "Shares one implementation and one quota with qoder; the two channels convert separately."},
 		ExtraKeys: []string{"cosy_key", "encrypt_user_info", "machine_id", "uid"},
-		Note:      "与 qoder 共用实现，但各占一行：漏登记中国版会让它单独被剔除，症状静默。",
+		Note:      "Shares the implementation with qoder but is listed on its own line: forgetting the CN edition drops it silently.",
 	},
 	{
 		ID: "buddy", Tier: TierExpiry,
@@ -263,9 +263,9 @@ var specs = []Spec{
 		Login: LoginSpec{Kind: LoginPoll, StartURL: "https://copilot.tencent.com/v2/plugin/auth/state?platform=CLI",
 			PollURL:      "https://copilot.tencent.com/v2/plugin/auth/token",
 			CallbackPath: "",
-			Note:         "与 workbuddy 同一族的 OAuth：state + 浏览器授权 + 轮询换 token（CodeBuddy 产品线）。"},
+			Note:         "Same OAuth family as workbuddy: state + browser authorization + polling for the token (CodeBuddy product line)."},
 		ExtraKeys: []string{"uid"},
-		Note:      "资源包带 deductionEndTime（与 workbuddy 同形）。",
+		Note:      "Resource packs carry deductionEndTime (same shape as workbuddy).",
 	},
 	{
 		ID: "codearts", Tier: TierExpiry,
@@ -290,10 +290,10 @@ var specs = []Spec{
 			CallbackPath:  "/authentication",
 			PluginName:    "snap_jetbrains",
 			PluginVersion: "26.3.3",
-			Note: "华为云 doer 授权：点「登录」会在浏览器打开华为登录页，登录后它回本机一个 secret，" +
-				"这里拿那个 secret 去换 AK/SK 与 securityToken，不用手抄任何东西。"},
+			Note: "Huawei Cloud doer authorization: clicking Sign in opens the Huawei login page, and after signing in it returns a secret to this machine," +
+				"which is exchanged for the AK/SK and securityToken here, with nothing to copy by hand."},
 		ExtraKeys: []string{"access_key_id", "secret_access_key", "security_token"},
-		Note:      "报文顶层带 end_date（套餐周期结束日），只有基础积分包跟随它到期；签名不含 X-Snap-* 两个附加头，带上即验签失败。",
+		Note:      "The payload carries end_date at the top level (the plan period end); only the base credit pack follows it. The signature excludes the two X-Snap-* headers and fails verification if they're included.",
 	},
 	{
 		ID: "lobsterai", Tier: TierExpiry,
@@ -310,8 +310,8 @@ var specs = []Spec{
 			// ⚠️ 这一家的 query 是**按自家格式**拼的，不能走通用那套（通用那套没有
 			// source=electron，登录页会当成网页来源走另一条流程）。
 			AuthQueryTemplate: "source=electron&redirect_uri={{redirect_uri}}&state={{state}}",
-			Note:              "本机回环 127.0.0.1:{port}/auth/callback 收 code，再用它换访问令牌。"},
-		Note: "远端专有 id deepseek-flash 实际是 DeepSeek-V4.1-Flash —— 归一补丁在 aggregate 包里登记着。",
+			Note:              "The local loopback 127.0.0.1:{port}/auth/callback takes the code and exchanges it for an access token."},
+		Note: "The upstream's proprietary id deepseek-flash is really DeepSeek-V4.1-Flash; the normalization patch is registered in the aggregate package.",
 	},
 	{
 		ID: "trae", Tier: TierExpiry,
@@ -342,9 +342,9 @@ var specs = []Spec{
 		Login: LoginSpec{Kind: LoginPKCE, AuthURL: "https://www.trae.cn/authorization",
 			ExchangeURL:  "https://api.trae.cn/cloudide/api/v3/trae/oauth/ExchangeToken",
 			CallbackPath: "/authorize",
-			Note:         "本机回环 :18080/authorize 收 refreshToken + userInfo + userJwt，再换 access_token。"},
+			Note:         "The local loopback :18080/authorize takes refreshToken + userInfo + userJwt and exchanges them for an access_token."},
 		ExtraKeys: []string{"uid"},
-		Note:      "chat 端点用 Cloud-IDE-JWT 头 + 自定义 SSE；三个身份 id 都从 uid 派生（换账号必须换头）。",
+		Note:      "The chat endpoint uses a Cloud-IDE-JWT header plus a custom SSE stream; all three identity ids derive from uid (changing accounts means changing the header).",
 	},
 	{
 		ID: "cline", Tier: TierNever,
@@ -366,10 +366,10 @@ var specs = []Spec{
 			// client_01J0FW6XN8N2XWN1RN5M8JVCEY 上游回 400 invalid_client「Unknown client」，
 			// 面板上只看到「设备码请求失败」。
 			ClientID: "client_01K3A541FN8TA3EPPHTD2325AR",
-			Note:     "WorkOS 设备码：5 秒一轮、5 分钟过期（与参考实现同参数）。"},
+			Note:     "WorkOS device code: polls every 5 seconds, expires in 5 minutes (same parameters as the reference implementation)."},
 		ExtraKeys: []string{"account_id"},
-		Note: "balance 是聚合标量（推测 micro-USD，无源码证据）⇒ 没有到期时刻，按永久参与。" +
-			"⚠️ Authorization 必须原样带 workos: 前缀，剥掉即 401。",
+		Note: "balance is an aggregate scalar (assumed micro-USD, no source evidence) so there's no expiry; it joins on permanent quota." +
+			"⚠️ Authorization must keep the workos: prefix exactly; stripping it returns 401.",
 	},
 	{
 		ID: "loomy", Tier: TierExpiry,
@@ -390,10 +390,10 @@ var specs = []Spec{
 			QRAppID:       "wx18d60be432287cf8",
 			QRRedirectURI: "https://loomy.xunfei.cn/oauth/wechat/callback",
 			QRImageBase:   "https://open.weixin.qq.com/connect/qrcode/",
-			Note:          "微信扫码（appid wx18d60be432287cf8）；登录后声明 14 天 session，没有 refresh 端点 ⇒ 过期只能重新扫码。"},
+			Note:          "WeChat QR (appid wx18d60be432287cf8); the sign-in declares a 14-day session with no refresh endpoint, so expiry means scanning again."},
 		ExtraKeys: []string{"session", "access_key", "secret_key"},
-		Note: "两池：永久积分与每日赠送（dailyBalance 按自然日重置）⇒ 每日那一池按次日零点折算临期。" +
-			"⚠️ 业务失败恒返回 HTTP 200，成败只读 body 的 code。",
+		Note: "Two pools: permanent credits and a daily grant (dailyBalance resets per calendar day), so the daily pool is converted to expire at the next midnight." +
+			"⚠️ Business failures always return HTTP 200; success is only in the body's code.",
 	},
 	{
 		ID: "raccoon", Tier: TierNever,
@@ -420,10 +420,10 @@ var specs = []Spec{
 		// data URL（不引第三方图床：那会让二维码依赖网络才能画出来）。
 		Login: LoginSpec{Kind: LoginQR,
 			QRURL:     "https://xiaohuanxiong.com/api/web/auth/v1/login_with_qrcode_code",
-			QRContent: "https://xiaohuanxiong.com/login?code={{code}}&appname=" + url.QueryEscape("商汤小浣熊官网"),
-			Note:      "微信扫码 / 短信二选一；登录奖励一次性（幂等），不是每日签到。"},
+			QRContent: "https://xiaohuanxiong.com/login?code={{code}}&appname=" + url.QueryEscape("SenseTime Raccoon website"),
+			Note:      "WeChat QR or SMS, either one; the sign-in reward is one-off (idempotent), not a daily check-in."},
 		ExtraKeys: []string{"device_id"},
-		Note:      "available_points 是核心字段（缺即形状不对，不编造数字）；分项 reward/daily/monthly/topup 逐桶映射 ⇒ 没有到期时刻。",
+		Note:      "available_points is the core field (missing means the shape is wrong; numbers are never invented); the reward/daily/monthly/topup buckets map one to one, so there's no expiry.",
 	},
 	{
 		ID: "minimax", Tier: TierExpiry,
@@ -432,8 +432,8 @@ var specs = []Spec{
 		Login: LoginSpec{Kind: LoginDevice, DeviceURL: "https://account.minimax.cn/oauth2/device/code",
 			TokenURL: "https://account.minimax.cn/oauth2/token", ClientID: "mcode-public",
 			Scope: "agent.default", PKCE: true,
-			Note: "设备码 + PKCE；客户端 id 是公开的 mcode-public。"},
-		Note: "每条 details[] 带 expire_at_ms（毫秒）⇒ 可精确折算，无已知代价。",
+			Note: "Device code + PKCE; the client id is the public mcode-public."},
+		Note: "Every details[] entry carries expire_at_ms (milliseconds), so it converts exactly at no known cost.",
 	},
 	{
 		ID: "minimaxintl", Tier: TierExpiry,
@@ -441,8 +441,8 @@ var specs = []Spec{
 			Method: "GET", Auth: AuthBearer},
 		Login: LoginSpec{Kind: LoginDevice, DeviceURL: "https://account.minimax.io/oauth2/device/code",
 			TokenURL: "https://account.minimax.io/oauth2/token", ClientID: "mcode-public",
-			Scope: "agent.default", PKCE: true, Note: "与中国版同形，只换 host。"},
-		Note: "⚠️ 国际站按出口 IP 分流：不带 xff 时 agent.minimax.io 307 到中国站、token 不被认 ⇒ 折算恒失败（与凭据失效同形）。",
+			Scope: "agent.default", PKCE: true, Note: "Same shape as the CN edition, only the host changes."},
+		Note: "⚠️ The international site splits by egress IP: without xff, agent.minimax.io 307s to the CN site and the token isn't accepted, so conversion always fails (it looks the same as an invalid credential).",
 	},
 	{
 		ID: "zcode", Tier: TierExpiry,
@@ -477,18 +477,18 @@ var specs = []Spec{
 			// parameter error / 3001）；交换回来的 jwt 才是额度端点认的那一份（zai 的
 			// access token 打余额端点恒 401），而额度端点缺 x-device-mid 得 400 3001
 			// —— 那一格由登录流自己铸（见 pollCliFlow）。
-			Note: "走官方 CLI 的两段式设备授权：点「登录」会在浏览器打开 z.ai 授权页，登录并同意后，" +
-				"这里自动换回令牌与设备标识，不用手抄任何东西。"},
+			Note: "Two-step device authorization through the official CLI: clicking Sign in opens the z.ai authorization page; after signing in and approving," +
+				"the token and device id are exchanged back here, with nothing to copy by hand."},
 		ExtraKeys: []string{"device_mid", "zai_access_token"},
-		Note: "data.balances[] 各带 expires_at（秒）；企业版 displayMode=enterprise 不下发额度数字，此时按永久（不是 0）。" +
-			"⚠️ 缺 Authorization 得 401，缺 X-Device-Mid 得 400 code 3001。",
+		Note: "Each data.balances[] carries expires_at (seconds); the enterprise edition (displayMode=enterprise) sends no quota numbers, which is treated as permanent, not zero." +
+			"⚠️ A missing Authorization returns 401; a missing X-Device-Mid returns 400 code 3001.",
 	},
 	{
 		ID: "opencode", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "OpenCode Zen API Key",
-			PasteHint: "opencode 的「余额」是**本地派生的通道可用性**（读账号池限速状态），零网络请求 ⇒ 没有额度端点。"},
-		Note: "目录来自 models.dev，模型 id 会透传远端 —— 归一化里唯一的注入面。" +
-			"⚠️ 上游无额度端点 ⇒ 有账号即按永久参与。",
+			PasteHint: "opencode's \"balance\" is a **locally derived channel availability** (read from the account pool's rate-limit state) with no network call, so there is no quota endpoint."},
+		Note: "The catalog comes from models.dev and model ids pass through to the upstream; that's the only injection surface in normalization." +
+			"⚠️ The upstream has no quota endpoint, so any account joins on permanent quota.",
 	},
 	{
 		ID: "officeace", Tier: TierExpiry,
@@ -512,10 +512,10 @@ var specs = []Spec{
 			RedirectURI:  "https://agentarts.cn-southwest-2.myhuaweicloud.com/v1/claw/auth/callback",
 			ClientID:     "pdp5_for_agentarts",
 			Scope:        "openid",
-			Note:         "华为云 AgentArts：先在云端登记 state，浏览器里登录并同意后由云端收回 code，这里再换 STS 凭据。"},
+			Note:         "Huawei Cloud AgentArts: register a state in the cloud first, sign in and approve in the browser, the cloud takes the code back and this side exchanges it for STS credentials."},
 		ExtraKeys: []string{"access_key_id", "secret_access_key", "security_token"},
-		Note: "订阅的每个积分桶都带 expiresAt；领取是自动的，没有手动签到入口。" +
-			"⚠️ 读数必须与凭据绑定：凭据不在时报「未登录」，不用陈旧缓存充数。",
+		Note: "Every credit bucket in the subscription carries expiresAt; claiming is automatic and there's no manual check-in." +
+			"⚠️ A reading must be tied to a credential: with no credential it reports \"not signed in\" rather than padding the numbers from a stale cache.",
 	},
 	{
 		ID: "accio", Tier: TierExpiry,
@@ -524,15 +524,15 @@ var specs = []Spec{
 		Login: LoginSpec{Kind: LoginPKCE, AuthURL: "https://www.accio-ai.com/login",
 			ExchangeURL:  "https://phoenix-gw.alibaba.com/api/oauth/token",
 			CallbackPath: "/auth/callback",
-			Note:         "PKCE + 本机回环；token 换发走 /api/oauth/token，刷新走 /api/auth/refresh_token。"},
-		Note: "三端点传参方式**各不相同**：userinfo 必须 POST + body，其余 GET + query（用错即 405/400）。" +
-			"⚠️ 图片通路逐模型：multimodal:false 的模型不报错、只是把图片忽略掉。",
+			Note:         "PKCE plus a local loopback; tokens are exchanged at /api/oauth/token and refreshed at /api/auth/refresh_token."},
+		Note: "The three endpoints take parameters **differently**: userinfo needs POST + body, the others GET + query (getting it wrong returns 405/400)." +
+			"⚠️ The image path is per model: models with multimodal:false don't error, they just ignore the image.",
 	},
 	{
 		ID: "qiniu", Tier: TierNone,
-		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "七牛云 API Key",
-			PasteHint: "用量只在控制台可见，上游**没有任何额度端点**（不是「还没做」）。"},
-		Note: "上游确实没有额度端点 ⇒ 永不拿到到期时刻；按永久参与（耗尽后会被选中并失败一次）。",
+		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "Qiniu API key",
+			PasteHint: "Usage is only visible in the console; the upstream has **no quota endpoint at all** (it isn't \"not implemented yet\")."},
+		Note: "The upstream really has no quota endpoint, so an expiry time is never available; it joins on permanent quota (and gets picked and fails once when exhausted).",
 	},
 	{
 		ID: "gemini", Tier: TierNever,
@@ -541,10 +541,10 @@ var specs = []Spec{
 		Login: LoginSpec{Kind: LoginPKCE, AuthURL: "https://accounts.google.com/o/oauth2/v2/auth",
 			ExchangeURL:  "https://oauth2.googleapis.com/token",
 			CallbackPath: "/oauth-callback",
-			Note:         "Google OAuth + PKCE，回调 127.0.0.1:8845；scope 含 cloud-platform 与 userinfo。"},
+			Note:         "Google OAuth + PKCE, callback 127.0.0.1:8845; the scope includes cloud-platform and userinfo."},
 		ExtraKeys: []string{"project"},
-		Note: "配额按模型分桶、没有任何到期字段 ⇒ 按永久参与。" +
-			"⚠️ 要走代理才能连（浏览器读系统代理、本进程不读）。",
+		Note: "Quota is bucketed per model with no expiry field at all, so it joins on permanent quota." +
+			"⚠️ Needs a proxy to connect (the browser reads the system proxy; this process doesn't).",
 	},
 	{
 		ID: "modelscope", Tier: TierNever,
@@ -553,76 +553,76 @@ var specs = []Spec{
 			Headers: func(Account) map[string]string {
 				return map[string]string{"accept": "application/json", "referer": "https://www.modelscope.cn/my/overview"}
 			}},
-		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "魔搭访问令牌",
-			PasteHint: "modelscope.cn/my/myaccesstoken 生成；余额按魔粒计，报文里没有任何时间字段。"},
-		Note: "免费档额度写得最明白（每日 2000 次），但**没有**下发「配额何时重置」⇒ 按永久参与，不猜零点。" +
-			"⚠️ 耗尽后仍会被选中并失败一次（参考实现明确接受了这个代价）。",
+		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "ModelScope access token",
+			PasteHint: "Generated at modelscope.cn/my/myaccesstoken; the balance is counted in ModelScope grains and the payload has no time fields at all."},
+		Note: "The free tier is the clearest of the lot (2000 calls a day), but it does **not** say when the quota resets, so it joins on permanent quota rather than guessing midnight." +
+			"⚠️ When exhausted it still gets picked and fails once (the reference implementation explicitly accepts that cost).",
 	},
 	{
 		ID: "nvidia-nim", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "NVIDIA API Key",
-			PasteHint: "build.nvidia.com 生成；免费额度按**速率**限制（约 40 次/分），没有会作废的池。"},
-		Note: "按速率限制 ⇒ 没有到期池可排 ⇒ 按永久参与（落在最后）。",
+			PasteHint: "Generated at build.nvidia.com; the free quota is limited by **rate** (about 40 calls a minute) with no expiring pool."},
+		Note: "Rate-limited, so there's no expiring pool to order, and it joins on permanent quota (placed last).",
 	},
 	{
 		ID: "zhipu", Tier: TierNone,
-		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "智谱 API Key",
-			PasteHint: "open.bigmodel.cn 用户中心生成；只勾 Flash 系，Pro 档要付费。"},
-		Note: "按模型限速、报文无到期时刻 ⇒ 按永久参与。与 zcode / minimax 同属智谱生态但不是同一条上游。",
+		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "Zhipu API key",
+			PasteHint: "Generated in the open.bigmodel.cn user center; only the Flash line is selected, the Pro tier is paid."},
+		Note: "Rate-limited per model with no expiry in the payload, so it joins on permanent quota. Same Zhipu ecosystem as zcode / minimax but not the same upstream.",
 	},
 	{
 		ID: "siliconflow", Tier: TierNone,
-		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "硅基流动 API Key",
-			PasteHint: "cloud.siliconflow.cn 生成；零余额的 Key 也能跑 Qwen 小杯。"},
-		Note: "常驻免费但按模型限速 ⇒ 无临期 ⇒ 按永久参与。",
+		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "SiliconFlow API key",
+			PasteHint: "Generated at cloud.siliconflow.cn; a zero-balance key still runs the small Qwen models."},
+		Note: "Free all the time but rate-limited per model, so nothing expires and it joins on permanent quota.",
 	},
 	{
 		ID: "longcat", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "LongCat API Key",
-			PasteHint: "longcat.chat 注册即用；额度未写明。Anthropic 端点与 OpenAI 端点是同一家的两种协议。"},
-		Note: "注册即用、额度未写明 ⇒ 按永久参与。",
+			PasteHint: "Sign up at longcat.chat and it works; the quota isn't stated. The Anthropic and OpenAI endpoints are two protocols from the same provider."},
+		Note: "Works right after signup with no stated quota, so it joins on permanent quota.",
 	},
 	{
 		ID: "groq", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "Groq API Key",
-			PasteHint: "console.groq.com/keys 生成；LPU 推理，首字最快的一家。"},
-		Note: "按模型限速 ⇒ 没有临期池 ⇒ 按永久参与。",
+			PasteHint: "Generated at console.groq.com/keys; LPU inference, the fastest first token of the lot."},
+		Note: "Rate-limited per model, so there's no expiring pool and it joins on permanent quota.",
 	},
 	{
 		ID: "openrouter", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "OpenRouter API Key",
-			PasteHint: "openrouter.ai/keys 生成；只有带 :free 后缀的模型免费 —— 该后缀在归一化里会被剥掉。"},
-		Note: "额度端点本仓库未实测 ⇒ 不登记（宁可少读一次，不拿未实测的字段去排序）⇒ 按永久参与。",
+			PasteHint: "Generated at openrouter.ai/keys; only models with a :free suffix are free, and that suffix is stripped during normalization."},
+		Note: "The quota endpoint hasn't been measured in this repository, so nothing is registered (better to read one time less than to sort by unmeasured fields), and it joins on permanent quota.",
 	},
 	{
 		ID: "github-models", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "GitHub PAT",
-			PasteHint: "github.com/settings/tokens 生成细粒度 PAT，直接当 Key。"},
-		Note: "按模型限速 ⇒ 无临期 ⇒ 按永久参与。",
+			PasteHint: "Create a fine-grained PAT at github.com/settings/tokens and use it directly as the key."},
+		Note: "Rate-limited per model, so nothing expires and it joins on permanent quota.",
 	},
 	{
 		ID: "huggingface", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "HuggingFace Token",
-			PasteHint: "huggingface.co/settings/tokens 生成；Router 端点按每月重置，但重置时刻不下发。"},
-		Note: "额度每月重置、重置时刻不随报文下发 ⇒ 按永久参与（与 modelscope 同因）。",
+			PasteHint: "Generated at huggingface.co/settings/tokens; the Router endpoint resets monthly but the reset time isn't sent."},
+		Note: "The quota resets monthly but the reset time isn't sent in the payload, so it joins on permanent quota (same reason as modelscope).",
 	},
 	{
 		ID: "cerebras", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "Cerebras API Key",
-			PasteHint: "cloud.cerebras.ai 生成；晶圆级推理，和 Groq 一个量级。"},
-		Note: "按模型限速 ⇒ 无临期 ⇒ 按永久参与。",
+			PasteHint: "Generated at cloud.cerebras.ai; wafer-scale inference, in the same class as Groq."},
+		Note: "Rate-limited per model, so nothing expires and it joins on permanent quota.",
 	},
 	{
 		ID: "mistral", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "Mistral API Key",
-			PasteHint: "console.mistral.ai/api-keys 生成；免费实验档限速 1 次/秒。"},
-		Note: "免费实验档限速 ⇒ 没有临期概念 ⇒ 按永久参与。",
+			PasteHint: "Generated at console.mistral.ai/api-keys; the free experiment tier is limited to 1 call a second."},
+		Note: "The free experiment tier is rate-limited, so expiry doesn't apply and it joins on permanent quota.",
 	},
 	{
 		ID: "anthropic", Tier: TierNone,
 		Login: LoginSpec{Kind: LoginPaste, PasteLabel: "Anthropic API Key",
-			PasteHint: "console.anthropic.com 生成；付费、按 token 计费。"},
-		Note: "付费按 token 计费，列在这里给 Anthropic 协议做对照 ⇒ 按永久参与。",
+			PasteHint: "Generated at console.anthropic.com; paid, billed per token."},
+		Note: "Paid and billed per token; listed here as a comparison for the Anthropic protocol, so it joins on permanent quota.",
 	},
 }
 

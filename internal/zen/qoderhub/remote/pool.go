@@ -50,7 +50,7 @@ func (c *Client) loadCredential() (Credential, error) {
 		return Credential{}, err
 	}
 	if len(accts) == 0 {
-		return Credential{}, errors.New("Qoder 账号已退出")
+		return Credential{}, errors.New("The Qoder account has signed out")
 	}
 	c.poolMu.Lock()
 	active := c.activeCredential
@@ -71,7 +71,7 @@ func (c *Client) chatPool(ctx context.Context, req ChatRequest, emit func(Stream
 		return nil, err
 	}
 	if len(accts) == 0 {
-		return nil, errors.New("Qoder 账号已退出")
+		return nil, errors.New("The Qoder account has signed out")
 	}
 	c.poolMu.Lock()
 	if c.pool == nil {
@@ -168,5 +168,5 @@ func (c *Client) chatPool(ctx context.Context, req ChatRequest, emit func(Stream
 	if last != nil {
 		return nil, last
 	}
-	return nil, errors.New("Qoder 账号都在冷却或已达到并发上限")
+	return nil, errors.New("Every Qoder account is cooling down or at its concurrency limit")
 }
